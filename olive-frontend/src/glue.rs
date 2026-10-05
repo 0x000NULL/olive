@@ -34,15 +34,14 @@ pub fn local_now() -> i64 {
 /// carries the impls).
 pub struct Machine<'a> {
     pub gb: &'a mut Gb,
-    /// The frame as BGR555 (`Snapshot::picture` lends it out).
-    picture: Vec<u16>,
+    /// The frame as BGR555, made when `Snapshot::picture` first asks for it.
+    picture: std::cell::OnceCell<Vec<u16>>,
     shades: Shades,
 }
 
 impl<'a> Machine<'a> {
     pub fn new(gb: &'a mut Gb, shades: Shades) -> Self {
-        let picture = crate::pixels::frame_bgr555(gb.framebuffer(), gb.color_output(), shades);
-        Machine { gb, picture, shades }
+        Machine { gb, picture: std::cell::OnceCell::new(), shades }
     }
 }
 
@@ -57,7 +56,7 @@ impl Snapshot for Machine<'_> {
         self.gb.frame_count()
     }
     fn picture(&self) -> &[u16] {
-        &self.picture
+        self.picture.get_or_init(|| crate::pixels::frame_bgr555(self.gb.framebuffer(), self.gb.color_output(), self.shades))
     }
     /// The slot's `.png` for the Fruit Basket launcher: the frame as the screen shows it.
     fn picture_rgb(&self) -> Option<Vec<u8>> {

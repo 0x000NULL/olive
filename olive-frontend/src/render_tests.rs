@@ -65,8 +65,9 @@ pub fn sample_game(frames: u32) -> (Gb, String) {
         if let Ok(mut gb) = olive_test::build_gb(&p, None) {
             let mut audio = Vec::new();
             for f in 0..frames {
-                // press START once the title is up, so the picture is a game in play
-                gb.set_buttons(if (200..206).contains(&f) || (260..266).contains(&f) { olive_core::button::START } else { 0 });
+                // past the copyright and the menus with START, so the picture is a game in play
+                let start = f >= 300 && f % 60 < 6 && f < 660;
+                gb.set_buttons(if start { olive_core::button::START } else { 0 });
                 gb.run_frame();
                 audio.clear();
                 gb.drain_audio(&mut audio);
@@ -104,7 +105,7 @@ fn slots_with_two() -> SlotSet {
 /// The game window's four faces (and a Color game), at the 1280x800 design size.
 #[test]
 fn render_game_window() {
-    let (gb, title) = sample_game(400);
+    let (gb, title) = sample_game(900);
     let slots = slots_with_two();
     let shades = Shades::PeaSoup;
     let mut s = GameScreen::new();

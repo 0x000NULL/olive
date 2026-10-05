@@ -171,10 +171,6 @@ impl Session {
         })
     }
 
-    /// The machine as the save and slot code sees it.
-    fn machine(&mut self) -> Machine<'_> {
-        Machine::new(&mut self.gb, self.shades)
-    }
 
     /// Run one emulated frame and feed audio/saves; fast-forward drops audio.
     pub fn step(&mut self) {
@@ -204,9 +200,7 @@ impl Session {
             a.push(&self.samples);
         }
         self.samples.clear();
-        let mut saves = std::mem::replace(&mut self.saves, SaveManager::new(PathBuf::new()));
-        saves.poll(&mut self.machine());
-        self.saves = saves;
+        self.saves.poll(&mut Machine::new(&mut self.gb, self.shades));
         if self.frames.is_multiple_of(self.autosave_frames.max(1)) {
             self.flush_save();
         }
@@ -234,23 +228,19 @@ impl Session {
     }
 
     pub fn flush_save(&mut self) {
-        let mut saves = std::mem::replace(&mut self.saves, SaveManager::new(PathBuf::new()));
-        match saves.flush(&mut self.machine()) {
+        match self.saves.flush(&mut Machine::new(&mut self.gb, self.shades)) {
             Ok(true) => {
                 self.sav_written = Some(SystemTime::now());
-                println!("save written: {}", saves.path().display());
+                println!("save written: {}", self.saves.path().display());
             }
             Ok(false) => {}
             Err(e) => eprintln!("save failed: {e:#}"),
         }
-        self.saves = saves;
     }
 
     /// Write the battery save now (F6). Returns whether the cartridge has one.
     pub fn write_save_now(&mut self) -> Result<bool> {
-        let mut saves = std::mem::replace(&mut self.saves, SaveManager::new(PathBuf::new()));
-        let r = saves.force_write(&mut self.machine());
-        self.saves = saves;
+        let r = self.saves.force_write(&mut Machine::new(&mut self.gb, self.shades));
         if matches!(r, Ok(true)) {
             self.sav_written = Some(SystemTime::now());
         }
@@ -354,8 +344,7 @@ impl Session {
     /// Save the machine into `slot`.
     pub fn save_slot(&mut self, slot: u8) -> Result<()> {
         let play = self.play_secs();
-        let (rom, shades) = (self.rom.clone(), self.shades);
-        let meta = GB_SLOTS.save(&Machine::new(&mut self.gb, shades), &rom, slot, play)?;
+        let meta = GB_SLOTS.save(&Machine::new(&mut self.gb, self.shades), &self.rom, slot, play)?;
         self.slots.set(meta);
         Ok(())
     }
@@ -376,8 +365,7 @@ impl Session {
     }
 
     pub fn load_slot(&mut self, slot: u8) -> Result<(), slots::SlotError> {
-        let rom = self.rom.clone();
-        let meta = GB_SLOTS.load(&mut self.machine(), &rom, slot)?;
+        let meta = GB_SLOTS.load(&mut Machine::new(&mut self.gb, self.shades), &self.rom, slot)?;
         self.slots.set(meta);
         self.state_loaded();
         Ok(())
@@ -394,8 +382,7 @@ impl Session {
     /// Keep the place on quitting (`RESUME_SLOT`, never one of the eight).
     pub fn save_resume(&mut self) -> Result<()> {
         let play = self.play_secs();
-        let (rom, shades) = (self.rom.clone(), self.shades);
-        GB_SLOTS.save(&Machine::new(&mut self.gb, shades), &rom, crate::glue::RESUME_SLOT, play)?;
+        GB_SLOTS.save(&Machine::new(&mut self.gb, self.shades), &self.rom, crate::glue::RESUME_SLOT, play)?;
         Ok(())
     }
 
@@ -413,8 +400,7 @@ impl Session {
 
     /// Go back to where the last session quit.
     pub fn load_resume(&mut self) -> Result<(), slots::SlotError> {
-        let rom = self.rom.clone();
-        GB_SLOTS.load(&mut self.machine(), &rom, crate::glue::RESUME_SLOT)?;
+        GB_SLOTS.load(&mut Machine::new(&mut self.gb, self.shades), &self.rom, crate::glue::RESUME_SLOT)?;
         self.state_loaded();
         Ok(())
     }
@@ -807,6 +793,11 @@ impl App {
     /// One iteration: react to input, advance the emulator if it is running.
     pub fn update(&mut self, input: &UiInput, video: &Video) -> Result<()> {
         self.step = false;
+        // full screen works on every screen but Settings (where keys may be being rebound);
+        // the game window handles its own
+        if matches!(self.screen, Screen::Library | Screen::SaveStates { .. }) && self.hotkeys.pressed(input).contains(&Hotkey::FullScreen) {
+            self.fullscreen_request = true;
+        }
         match self.screen {
             Screen::Game => self.update_game(input, video)?,
             Screen::Library => self.update_library(input)?,
