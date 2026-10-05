@@ -602,7 +602,10 @@ impl GameScreen {
         Self::panel_frame(cv, p);
         let (x, w) = (p.x + 2.0 + PAD_X, p.w - 2.0 - 2.0 * PAD_X);
         let mode = if v.color_mode { "game boy color mode" } else { "game boy mode" };
-        let mut y = Self::panel_head(cv, x, p.y + PAD_X, w, &format!("paused · {} · {mode}", v.game)) + 16.0;
+        // the mock's spacing from 800 px windows up; closer rows on short ones (640 at least)
+        let tight = p.h < 640.0;
+        let (gap, row_h, clock_h) = if tight { (8.0, 44.0, 40.0) } else { (16.0, 56.0, 48.0) };
+        let mut y = Self::panel_head(cv, x, p.y + PAD_X, w, &format!("paused · {} · {mode}", v.game)) + gap;
 
         // Resume
         let r = Rect::new(x, y, w, 52.0);
@@ -615,7 +618,7 @@ impl GameScreen {
         kcap(cv, x0 + tw + 12.0, r.cy(), "Esc", BG);
         self.hits.push((r, Hit::Item(Item::Resume)));
         self.focus_ring(cv, Item::Resume, r);
-        y += 52.0 + 16.0;
+        y += 52.0 + gap;
 
         // the 2x2 grid
         let gw = ((w - 8.0) / 2.0).floor();
@@ -639,7 +642,7 @@ impl GameScreen {
             self.hits.push((r, Hit::Item(*item)));
             self.focus_ring(cv, *item, r);
         }
-        y += 44.0 + 8.0 + 44.0 + 16.0;
+        y += 44.0 + 8.0 + 44.0 + gap;
 
         // States: the page of four holding the current slot
         let label = Style::label().size(11.0).color(MUTED);
@@ -653,8 +656,6 @@ impl GameScreen {
             let n = first + i;
             let r = Rect::new(x + i as f32 * (cw + 8.0), y, cw, th);
             let sel = n == v.slot;
-            
-            
             let (caption, cap_color) = match v.slots.get(n) {
                 Some(m) => {
                     let lut = crate::pixels::color_lut();
@@ -680,23 +681,23 @@ impl GameScreen {
             self.hits.push((Rect::new(r.x, r.y, r.w, th + 20.0), Hit::Slot(n)));
         }
         self.focus_ring(cv, Item::States, Rect::new(x, states_top, w, th + 20.0));
-        y += th + 6.0 + 14.0 + 16.0;
+        y += th + 6.0 + 14.0 + gap;
 
         // Screen, Palette, Clock
         cv.fill_rect(x, y, w, 1.0, RULE);
         let lab = Style::label().size(11.0).color(MUTED);
         // Screen: Integer · N× | Fill
-        let row = Rect::new(x, y, w, 56.0);
+        let row = Rect::new(x, y, w, row_h);
         text_mid(cv, x, row.cy(), "Screen", &lab);
         let int_label = if v.fit == ScreenFit::Integer { format!("Integer · {}", scale_text.trim_end_matches(" integer")) } else { "Integer".to_string() };
         let segs = segmented(cv, x + w, row.cy(), &[int_label.as_str(), "Fill"], if v.fit == ScreenFit::Integer { 0 } else { 1 });
         self.hits.push((segs[0], Hit::Fit(ScreenFit::Integer)));
         self.hits.push((segs[1], Hit::Fit(ScreenFit::Fill)));
         self.focus_ring(cv, Item::Screen, Rect::new(segs[0].x, segs[0].y, segs[1].x + segs[1].w - segs[0].x, segs[0].h));
-        y += 56.0;
+        y += row_h;
         cv.fill_rect(x, y - 1.0, w, 1.0, RULE);
         if !v.color_output {
-            let row = Rect::new(x, y, w, 56.0);
+            let row = Rect::new(x, y, w, row_h);
             text_mid(cv, x, row.cy(), "Palette", &lab);
             let st = Style::interface(14.0).color(INK);
             let name = format!("{}…", v.shades.name());
@@ -704,21 +705,21 @@ impl GameScreen {
             text_mid(cv, x + w - nw, row.cy(), &name, &st);
             swatches(cv, x + w - nw - 10.0 - 58.0, row.cy() - 11.0, v.shades, 14.0, 20.0, true);
             self.hits.push((row, Hit::Item(Item::Palette)));
-            self.focus_ring(cv, Item::Palette, Rect::new(x + w - nw - 68.0, row.y + 6.0, nw + 68.0, 44.0));
-            y += 56.0;
+            self.focus_ring(cv, Item::Palette, Rect::new(x + w - nw - 68.0, row.cy() - 16.0, nw + 68.0, 32.0));
+            y += row_h;
             cv.fill_rect(x, y - 1.0, w, 1.0, RULE);
         }
-        let row = Rect::new(x, y, w, 48.0);
+        let row = Rect::new(x, y, w, clock_h);
         text_mid(cv, x, row.cy(), "Clock", &lab);
         let clock = if v.rtc { "follows this computer" } else { "none in this cartridge" };
         let st = Style::data(12.0).color(INK);
         let cw2 = cv.measure(clock, &st);
         text_mid(cv, x + w - cw2, row.cy(), clock, &st);
-        y += 48.0;
+        y += clock_h;
         cv.fill_rect(x, y - 1.0, w, 1.0, RULE);
 
         // Quit to library · .sav written
-        let by = (p.y + p.h - PAD_X - 22.0).max(y + 8.0);
+        let by = (p.y + p.h - if tight { 22.0 } else { PAD_X + 22.0 }).max(y + 22.0);
         let st = Style::interface(15.0).color(MUTED);
         let qw = text_mid(cv, x, by, "Quit to library", &st);
         cv.fill_rect(x, by + 9.0, qw, 1.0, MUTED);
@@ -736,6 +737,8 @@ impl GameScreen {
     fn palette_panel(&mut self, cv: &mut Canvas, p: Rect, preview: Shades, every: bool) {
         Self::panel_frame(cv, p);
         let (x, w) = (p.x + 2.0 + PAD_X, p.w - 2.0 - 2.0 * PAD_X);
+        let tight = p.h < 600.0;
+        let (row_h, row_gap) = if tight { (48.0, 6.0) } else { (56.0, 8.0) };
         let mut y = p.y + 16.0;
         // ‹ Paused
         let link = Style::interface(14.0).color(MUTED);
@@ -752,7 +755,7 @@ impl GameScreen {
         cv.text(x, y, "Shades", &Style::label().size(11.0).color(MUTED));
         y += 14.0 + 8.0;
         for (i, s) in Shades::ALL.iter().enumerate() {
-            let r = Rect::new(x, y, w, 56.0);
+            let r = Rect::new(x, y, w, row_h);
             let on = *s == preview;
             if on {
                 cv.fill_rect(r.x, r.y, r.w, r.h, BG);
@@ -762,11 +765,12 @@ impl GameScreen {
                 frame(cv, r, 1.0, RULE);
             }
             radio(cv, r.x + 12.0 + 9.0, r.cy(), on);
-            cv.text(r.x + 12.0 + 18.0 + 12.0, r.y + 10.0, s.name(), &Style::interface(15.0).color(INK));
-            cv.text(r.x + 12.0 + 18.0 + 12.0, r.y + 31.0, s.subtitle(), &Style::data(11.0).color(MUTED));
+            let top = r.cy() - 18.0;
+            cv.text(r.x + 12.0 + 18.0 + 12.0, top, s.name(), &Style::interface(15.0).color(INK));
+            cv.text(r.x + 12.0 + 18.0 + 12.0, top + 21.0, s.subtitle(), &Style::data(11.0).color(MUTED));
             swatches(cv, r.x + r.w - 12.0 - 72.0, r.cy() - 14.0, *s, 18.0, 28.0, false);
             self.hits.push((r, Hit::Shade(i)));
-            y += 56.0 + 8.0;
+            y += row_h + row_gap;
         }
         y += 6.0;
         cv.fill_rect(x, y, w, 1.0, RULE);

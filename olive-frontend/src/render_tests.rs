@@ -140,6 +140,12 @@ fn render_game_window() {
         };
         s.render(&mut cv, &view);
         save_and_check(name, &cv);
+        if name == "02-paused" || name == "02-palette" {
+            // the minimum window: 3x beside the panel
+            let mut small = Canvas::new(960, 640, Fonts::new());
+            s.render(&mut small, &view);
+            save_and_check(&format!("{name}-960"), &small);
+        }
     }
     // a Color game: no palette in the status, the panel or the foot
     let colour = Gb::new(&crate::glue::tests::test_rom(0x10, 0xC0), olive_core::Options::default()).unwrap();
