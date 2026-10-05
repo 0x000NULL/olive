@@ -1096,7 +1096,7 @@ dependencies = [
 
 [[package]]
 name = "olive-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bincode",
  "serde",
@@ -1104,14 +1104,14 @@ dependencies = [
 
 [[package]]
 name = "olive-ffi"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "olive-core",
 ]
 
 [[package]]
 name = "olive-frontend"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "basket-app",
@@ -1134,7 +1134,7 @@ dependencies = [
 
 [[package]]
 name = "olive-test"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "clap",

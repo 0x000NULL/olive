@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.2.0 — 2026-10-05
+
+Accuracy and more cartridges.
+
+- Picture timing matches the hardware tests: every Mooneye PPU test now passes (7 of 12 before),
+  including mid-line object timing, the LCD-on line and the LY=LYC flag.
+- Sound: more of SameSuite's sample-exact tests pass (square-channel timing, the DIV-APU skip).
+- `EI` followed by `HALT` with an interrupt waiting now behaves as on hardware.
+- New cartridge types: HuC1, MBC7 (tilt sensor and EEPROM saves) and the Pocket Camera (no
+  camera: captures come out blank).
+- Save states from v0.1.0 can't be loaded (the state format changed); they show as unloadable.
+  Battery saves (`.sav`, including the cartridge clock) carry over unchanged.
+
 ## v0.1.0 — 2026-10-05
 
 The first release: a Game Boy and Game Boy Color emulator, with no boot ROM needed.
