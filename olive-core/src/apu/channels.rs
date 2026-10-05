@@ -230,8 +230,9 @@ impl Square {
 
     pub fn trigger(&mut self) {
         self.on = self.env.dac_on();
-        // The low two bits of the timer survive a trigger.
-        self.timer = (self.period() & !3) | (self.timer & 3);
+        // The first duty step comes one period plus 2 APU ticks (8 dots) after the trigger
+        // (SameSuite apu/channel_2_delay).
+        self.timer = self.period() + 8;
         self.env.trigger();
         if let Some(s) = self.sweep.as_mut()
             && !s.trigger(self.freq)
@@ -241,6 +242,10 @@ impl Square {
     }
 
     pub fn step(&mut self, mut dots: u32) {
+        // A channel that is not running holds its duty position (SameSuite apu/channel_2_delay).
+        if !self.on {
+            return;
+        }
         while dots >= self.timer {
             dots -= self.timer;
             self.timer = self.period();
@@ -262,6 +267,10 @@ impl Square {
                 SweepTick::Same => {}
             }
         }
+    }
+
+    pub fn reset_duty(&mut self) {
+        self.pos = 0;
     }
 
     pub fn power_off(&mut self) {

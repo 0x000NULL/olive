@@ -965,7 +965,6 @@ path = "samesuite/apu/channel_1/channel_1_delay.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
 
 [[rom]]
 path = "samesuite/apu/channel_1/channel_1_duty.gb"
@@ -1056,7 +1055,6 @@ path = "samesuite/apu/channel_1/channel_1_stop_restart.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
 
 [[rom]]
 path = "samesuite/apu/channel_1/channel_1_sweep.gb"
@@ -1112,7 +1110,6 @@ path = "samesuite/apu/channel_2/channel_2_delay.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
 
 [[rom]]
 path = "samesuite/apu/channel_2/channel_2_duty.gb"
@@ -1182,14 +1179,12 @@ path = "samesuite/apu/channel_2/channel_2_stop_restart.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
 
 [[rom]]
 path = "samesuite/apu/channel_2/channel_2_volume.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
 
 [[rom]]
 path = "samesuite/apu/channel_2/channel_2_volume_div.gb"

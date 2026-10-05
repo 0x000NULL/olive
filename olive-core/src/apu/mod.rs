@@ -270,8 +270,11 @@ impl Apu {
                 self.ch4.length.counter = lens[3];
             }
         } else if !self.on && on {
-            // The frame sequencer restarts: the next step is 0.
+            // The frame sequencer restarts (the next step is 0) and the square channels start
+            // at duty step 0, however the APU came to be off.
             self.fs_step = 0;
+            self.ch1.reset_duty();
+            self.ch2.reset_duty();
         }
         self.on = on;
     }
@@ -458,6 +461,28 @@ mod tests {
         }
         let p = pitch(&a.samples[4800..]);
         assert!((p - 219.9).abs() < 2.0, "wave {p} Hz");
+    }
+
+    /// SameSuite apu/channel_2_delay: PCM12 read (n + 2) M-cycles after the trigger write.
+    #[test]
+    fn square_first_step_delay() {
+        for (freq_lo, want) in [(0xFFu8, [0u8, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0]), (0xFE, [0, 0, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80])] {
+            let mut got = [0u8; 8];
+            for (n, g) in got.iter_mut().enumerate() {
+                let mut a = Apu::new(true);
+                a.write(0xFF26, 0x00);
+                a.write(0xFF26, 0x80);
+                a.write(0xFF18, freq_lo);
+                a.write(0xFF16, 0xC0);
+                a.write(0xFF17, 0x80);
+                a.write(0xFF19, 0x87);
+                for _ in 0..n + 2 {
+                    a.advance(4);
+                }
+                *g = a.pcm12();
+            }
+            assert_eq!(got, want, "NR23 {freq_lo:02X}");
+        }
     }
 
     #[test]

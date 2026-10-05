@@ -9,7 +9,7 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 
 ### Test ROMs
 
-171 pass, 0 fail, 51 known fail, 14 skipped, 0 without a ROM.
+176 pass, 0 fail, 46 known fail, 14 skipped, 0 without a ROM.
 
 #### M1 — CPU
 
@@ -240,7 +240,7 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 |---|---|---|
 | samesuite/apu/channel_1/channel_1_align.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_1/channel_1_align_cpu.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_1/channel_1_delay.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_delay.gb | PASS | Fibonacci registers |
 | samesuite/apu/channel_1/channel_1_duty.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_1/channel_1_duty_delay.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_1/channel_1_extra_length_clocking-cgb0B.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
@@ -253,7 +253,7 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 | samesuite/apu/channel_1/channel_1_restart.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_1/channel_1_restart_nrx2_glitch.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_1/channel_1_stop_div.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_1/channel_1_stop_restart.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_stop_restart.gb | PASS | Fibonacci registers |
 | samesuite/apu/channel_1/channel_1_sweep.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_1/channel_1_sweep_restart.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_1/channel_1_sweep_restart_2.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
@@ -261,7 +261,7 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 | samesuite/apu/channel_1/channel_1_volume_div.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_2/channel_2_align.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_2/channel_2_align_cpu.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_2/channel_2_delay.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_delay.gb | PASS | Fibonacci registers |
 | samesuite/apu/channel_2/channel_2_duty.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_2/channel_2_duty_delay.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_2/channel_2_extra_length_clocking-cgb0B.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
@@ -271,8 +271,8 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 | samesuite/apu/channel_2/channel_2_restart.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_2/channel_2_restart_nrx2_glitch.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_2/channel_2_stop_div.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_2/channel_2_stop_restart.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_2/channel_2_volume.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_stop_restart.gb | PASS | Fibonacci registers |
+| samesuite/apu/channel_2/channel_2_volume.gb | PASS | Fibonacci registers |
 | samesuite/apu/channel_2/channel_2_volume_div.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_3/channel_3_and_glitch.gb | PASS | Fibonacci registers |
 | samesuite/apu/channel_3/channel_3_delay.gb | PASS | Fibonacci registers |
