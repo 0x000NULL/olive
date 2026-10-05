@@ -1,9 +1,11 @@
 //! Cartridges: ROM, external RAM and the memory bank controllers (Pan Docs "MBCs").
 
 pub mod header;
+pub mod eeprom;
 pub mod rtc;
 
 pub use header::{CgbFlag, Header, HeaderError, MapperKind};
+use eeprom::Eeprom;
 use rtc::Rtc;
 
 #[cfg(feature = "savestate")]
@@ -41,6 +43,13 @@ pub enum Mbc {
     Mbc2 { ram_on: bool, bank: u8 },
     Mbc3 { ram_on: bool, bank: u8, sel: u8 },
     Mbc5 { ram_on: bool, bank: u16, ram_bank: u8 },
+    /// HuC1: A000-BFFF is RAM, or the IR port after a 0x0E write to 0000-1FFF.
+    HuC1 { ir_mode: bool, bank: u8, ram_bank: u8 },
+    /// MBC7: accelerometer and a 93LC56 EEPROM behind registers in A000-AFFF.
+    Mbc7 { en1: bool, en2: bool, bank: u8, x: u16, y: u16, latch_ready: bool, eeprom: Eeprom },
+    /// Pocket Camera (stub): MBC3-like banking; RAM bank 0x10+ selects the camera registers. A
+    /// capture finishes at once with a blank picture.
+    Camera { ram_on: bool, bank: u8, ram_bank: u8, regs: Vec<u8> },
 }
 
 #[derive(Debug, Clone)]
@@ -61,6 +70,8 @@ pub struct Cart {
     rumble: bool,
     /// External RAM or the clock was written since the last `take_dirty`.
     pub dirty: bool,
+    /// MBC7 tilt, -1.0..1.0 on each axis (right and down positive); the front end sets it.
+    pub tilt: (f32, f32),
     /// CRC32 of the ROM (save states check it).
     #[cfg_attr(feature = "savestate", serde(skip))]
     pub crc32: u32,
@@ -80,6 +91,9 @@ impl Cart {
             MapperKind::Mbc2 => Mbc::Mbc2 { ram_on: false, bank: 1 },
             MapperKind::Mbc3 => Mbc::Mbc3 { ram_on: false, bank: 1, sel: 0 },
             MapperKind::Mbc5 => Mbc::Mbc5 { ram_on: false, bank: 1, ram_bank: 0 },
+            MapperKind::HuC1 => Mbc::HuC1 { ir_mode: false, bank: 1, ram_bank: 0 },
+            MapperKind::Mbc7 => Mbc::Mbc7 { en1: false, en2: false, bank: 1, x: 0x8000, y: 0x8000, latch_ready: false, eeprom: Eeprom::default() },
+            MapperKind::PocketCamera => Mbc::Camera { ram_on: false, bank: 1, ram_bank: 0, regs: vec![0; 0x36] },
             m => return Err(LoadError::UnsupportedMapper(m)),
         };
         // Pad the ROM to a power-of-two bank count so bank masking is a modulo.
@@ -96,6 +110,7 @@ impl Cart {
             battery: header.battery,
             rumble: header.rumble,
             dirty: false,
+            tilt: (0.0, 0.0),
             crc32: crc32(rom),
         };
         Ok((cart, header))
@@ -141,6 +156,9 @@ impl Cart {
                 if addr < 0x4000 { self.rom_at(0, addr) } else { self.rom_at(bank as usize, addr) }
             }
             &Mbc::Mbc5 { bank, .. } => {
+                if addr < 0x4000 { self.rom_at(0, addr) } else { self.rom_at(bank as usize, addr) }
+            }
+            &Mbc::HuC1 { bank, .. } | &Mbc::Mbc7 { bank, .. } | &Mbc::Camera { bank, .. } => {
                 if addr < 0x4000 { self.rom_at(0, addr) } else { self.rom_at(bank as usize, addr) }
             }
         }
@@ -189,6 +207,24 @@ impl Cart {
                 }
                 _ => {}
             },
+            Mbc::HuC1 { ir_mode, bank, ram_bank } => match addr {
+                0x0000..=0x1FFF => *ir_mode = v == 0x0E,
+                0x2000..=0x3FFF => *bank = v & 0x3F,
+                0x4000..=0x5FFF => *ram_bank = v & 0x03,
+                _ => {}
+            },
+            Mbc::Mbc7 { en1, en2, bank, .. } => match addr {
+                0x0000..=0x1FFF => *en1 = v == 0x0A,
+                0x2000..=0x3FFF => *bank = v & 0x7F,
+                0x4000..=0x5FFF => *en2 = v == 0x40,
+                _ => {}
+            },
+            Mbc::Camera { ram_on, bank, ram_bank, .. } => match addr {
+                0x0000..=0x1FFF => *ram_on = v & 0x0F == 0x0A,
+                0x2000..=0x3FFF => *bank = v & 0x3F,
+                0x4000..=0x5FFF => *ram_bank = v & 0x1F,
+                _ => {}
+            },
         }
     }
 
@@ -232,6 +268,32 @@ impl Cart {
                 }
                 self.ram_index(ram_bank as usize, addr).map_or(0xFF, |i| self.ram[i])
             }
+            &Mbc::HuC1 { ir_mode, ram_bank, .. } => {
+                // IR mode: 0xC0 = no light seen (nothing is ever there to send it).
+                if ir_mode { 0xC0 } else { self.ram_index(ram_bank as usize, addr).map_or(0xFF, |i| self.ram[i]) }
+            }
+            Mbc::Mbc7 { en1, en2, x, y, eeprom, .. } => {
+                if !(*en1 && *en2) || addr >= 0xB000 {
+                    return 0xFF;
+                }
+                match (addr >> 4) & 0xF {
+                    0x2 => *x as u8,
+                    0x3 => (*x >> 8) as u8,
+                    0x4 => *y as u8,
+                    0x5 => (*y >> 8) as u8,
+                    0x6 => 0x00,
+                    0x8 => eeprom.read(),
+                    _ => 0xFF,
+                }
+            }
+            Mbc::Camera { ram_bank, regs, .. } => {
+                if *ram_bank & 0x10 != 0 {
+                    // Only A000 reads back (bits 1-2; bit 0, busy, is never set here).
+                    if addr & 0x7F == 0 { regs[0] & 0x06 } else { 0x00 }
+                } else {
+                    self.ram_index(*ram_bank as usize & 0x0F, addr).map_or(0xFF, |i| self.ram[i])
+                }
+            }
         }
     }
 
@@ -272,12 +334,77 @@ impl Cart {
                     None
                 }
             }
+            &Mbc::HuC1 { ir_mode, ram_bank, .. } => {
+                // IR mode: 0x01 lights the LED; nothing receives it.
+                if ir_mode { None } else { self.ram_index(ram_bank as usize, addr) }
+            }
+            Mbc::Mbc7 { .. } => {
+                self.write_mbc7(addr, v);
+                None
+            }
+            &Mbc::Camera { ram_on, ram_bank, .. } => {
+                if ram_bank & 0x10 != 0 {
+                    self.write_camera_reg(addr, v);
+                    None
+                } else if ram_on {
+                    self.ram_index(ram_bank as usize & 0x0F, addr)
+                } else {
+                    None
+                }
+            }
         };
         if let Some(i) = idx
             && self.ram[i] != v {
                 self.ram[i] = v;
                 self.dirty = true;
             }
+    }
+
+    fn write_mbc7(&mut self, addr: u16, v: u8) {
+        let (tx, ty) = self.tilt;
+        let Mbc::Mbc7 { en1, en2, x, y, latch_ready, eeprom, .. } = &mut self.mbc else { return };
+        if !(*en1 && *en2) || addr >= 0xB000 {
+            return;
+        }
+        match (addr >> 4) & 0xF {
+            0x0 => {
+                if v == 0x55 {
+                    *x = 0x8000;
+                    *y = 0x8000;
+                    *latch_ready = true;
+                }
+            }
+            0x1 => {
+                if v == 0xAA && *latch_ready {
+                    // Centred at 0x81D0; gravity moves it by about 0x70. Lower X is right and
+                    // higher Y is up (Pan Docs "MBC7").
+                    *x = (0x81D0 as f32 - tx.clamp(-1.0, 1.0) * 0x70 as f32) as u16;
+                    *y = (0x81D0 as f32 - ty.clamp(-1.0, 1.0) * 0x70 as f32) as u16;
+                    *latch_ready = false;
+                }
+            }
+            0x8
+                if eeprom.write(v, &mut self.ram) => {
+                    self.dirty = true;
+                }
+            _ => {}
+        }
+    }
+
+    fn write_camera_reg(&mut self, addr: u16, v: u8) {
+        let Mbc::Camera { regs, .. } = &mut self.mbc else { return };
+        let r = (addr & 0x7F) as usize;
+        if r == 0 {
+            // Bit 0 starts a capture. The stub has no sensor, so the capture completes at once
+            // with a blank (white) picture in RAM bank 0 at A100.
+            regs[0] = v & 0x06;
+            if v & 1 != 0 && self.ram.len() >= 0x100 + 0xE00 {
+                self.ram[0x100..0x100 + 0xE00].fill(0);
+                self.dirty = true;
+            }
+        } else if r < regs.len() {
+            regs[r] = v;
+        }
     }
 
     /// Advance cartridge time (the MBC3 clock) by `dots` at the 4.194304 MHz rate.
@@ -447,6 +574,70 @@ mod tests {
 
     #[test]
     fn unsupported_mapper_is_refused() {
-        assert_eq!(Cart::new(&rom(0xFC, 1, 0)).err(), Some(LoadError::UnsupportedMapper(MapperKind::PocketCamera)));
+        assert_eq!(Cart::new(&rom(0xFE, 1, 0)).err(), Some(LoadError::UnsupportedMapper(MapperKind::HuC3)));
+    }
+
+    #[test]
+    fn huc1_banks_and_ir_mode() {
+        let (mut c, h) = Cart::new(&rom(0xFF, 6, 3)).unwrap();
+        assert_eq!(h.mapper, MapperKind::HuC1);
+        c.write_rom(0x2000, 0x2A);
+        assert_eq!(bank_at_4000(&c), 0x2A);
+        // RAM needs no enable on HuC1.
+        c.write_rom(0x4000, 2);
+        c.write_ram(0xA000, 0x5C);
+        assert_eq!(c.read_ram(0xA000), 0x5C);
+        assert_eq!(c.ram[2 * 0x2000], 0x5C);
+        c.write_rom(0x0000, 0x0E);
+        assert_eq!(c.read_ram(0xA000), 0xC0, "IR mode: no light");
+        c.write_ram(0xA000, 0x01);
+        assert_eq!(c.ram[2 * 0x2000], 0x5C, "IR writes do not touch RAM");
+        c.write_rom(0x0000, 0x0A);
+        assert_eq!(c.read_ram(0xA000), 0x5C);
+    }
+
+    #[test]
+    fn mbc7_needs_both_enables_and_latches_the_accelerometer() {
+        let (mut c, h) = Cart::new(&rom(0x22, 6, 0)).unwrap();
+        assert_eq!((h.mapper, h.ram_bytes), (MapperKind::Mbc7, 256));
+        assert_eq!(c.read_ram(0xA020), 0xFF, "disabled");
+        c.write_rom(0x0000, 0x0A);
+        assert_eq!(c.read_ram(0xA020), 0xFF, "only the first enable");
+        c.write_rom(0x4000, 0x40);
+        assert_eq!((c.read_ram(0xA020), c.read_ram(0xA030)), (0x00, 0x80), "0x8000 before a latch");
+        c.tilt = (0.0, 0.0);
+        c.write_ram(0xA000, 0x55);
+        c.write_ram(0xA010, 0xAA);
+        assert_eq!((c.read_ram(0xA020), c.read_ram(0xA030)), (0xD0, 0x81), "level: 0x81D0");
+        // A second latch without erasing changes nothing.
+        c.tilt = (1.0, -1.0);
+        c.write_ram(0xA010, 0xAA);
+        assert_eq!(c.read_ram(0xA020), 0xD0);
+        c.write_ram(0xA000, 0x55);
+        c.write_ram(0xA010, 0xAA);
+        let x = u16::from_le_bytes([c.read_ram(0xA020), c.read_ram(0xA030)]);
+        let y = u16::from_le_bytes([c.read_ram(0xA040), c.read_ram(0xA050)]);
+        assert_eq!((x, y), (0x81D0 - 0x70, 0x81D0 + 0x70), "tilted right and down");
+        assert_eq!((c.read_ram(0xA060), c.read_ram(0xA070), c.read_ram(0xB000)), (0x00, 0xFF, 0xFF));
+        c.write_rom(0x2000, 0x45);
+        assert_eq!(bank_at_4000(&c), 0x45);
+    }
+
+    #[test]
+    fn camera_stub_banks_and_capture() {
+        let (mut c, h) = Cart::new(&rom(0xFC, 6, 4)).unwrap();
+        assert_eq!(h.mapper, MapperKind::PocketCamera);
+        c.write_rom(0x0000, 0x0A);
+        c.write_rom(0x4000, 0x03);
+        c.write_ram(0xA000, 0x77);
+        assert_eq!(c.read_ram(0xA000), 0x77);
+        c.write_rom(0x4000, 0x00);
+        c.write_ram(0xA100, 0x99);
+        c.write_rom(0x4000, 0x10);
+        c.write_ram(0xA000, 0x07);
+        assert_eq!(c.read_ram(0xA000), 0x06, "capture done at once; bits 1-2 kept");
+        assert_eq!(c.read_ram(0xA001), 0x00, "the other registers are write-only");
+        c.write_rom(0x4000, 0x00);
+        assert_eq!(c.read_ram(0xA100), 0x00, "a blank picture");
     }
 }

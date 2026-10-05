@@ -233,6 +233,11 @@ impl Gb {
         self.bus.cart.take_dirty()
     }
 
+    /// MBC7 tilt (Kirby Tilt 'n' Tumble and friends), -1.0..1.0 per axis, right and down positive.
+    pub fn set_tilt(&mut self, x: f32, y: f32) {
+        self.bus.cart.tilt = (x, y);
+    }
+
     /// The host's local Unix time for the cartridge clock.
     pub fn set_host_time(&mut self, now: i64) {
         self.bus.cart.sync_host_time(now);
