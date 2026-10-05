@@ -216,15 +216,18 @@ impl Bus {
 
     fn write_hdma5(&mut self, v: u8) {
         if self.hdma.hblank && v & 0x80 == 0 {
-            // Cancel a running H-Blank transfer.
+            // Cancel a running H-Blank transfer. The written length bits are kept, so a 0 write
+            // reads back 0x80 (SameSuite dma/hdma_lcd_off).
             self.hdma.hblank = false;
+            self.hdma.len = v & 0x7F;
             return;
         }
         self.hdma.len = v & 0x7F;
         if v & 0x80 != 0 {
             self.hdma.hblank = true;
-            // Starting during H-Blank copies a block at once.
-            if self.ppu.lcd_on() && self.ppu.mode == 0 {
+            // Starting with the LCD off, or during H-Blank, copies a block at once (SameSuite
+            // dma/hdma_lcd_off, hdma_mode0, gdma_addr_mask).
+            if !self.ppu.lcd_on() || self.ppu.mode == 0 {
                 self.hdma_block();
             }
         } else {
@@ -268,7 +271,7 @@ impl Bus {
         match addr {
             0xFF00 => self.joypad.read(),
             0xFF01 => self.serial.sb,
-            0xFF02 => self.serial.read_sc(self.cgb_hw()),
+            0xFF02 => self.serial.read_sc(self.cgb),
             0xFF04 => self.timer.div(),
             0xFF05 => self.timer.tima,
             0xFF06 => self.timer.tma,
@@ -294,13 +297,14 @@ impl Bus {
             0xFF4A => self.ppu.wy,
             0xFF4B => self.ppu.wx,
             0xFF4D if cgb => 0x7E | (self.double_speed as u8) << 7 | self.key1_armed as u8,
-            0xFF4F if cgb => 0xFE | self.ppu.vram_bank,
+            // VBK, BCPS and OCPS stay readable in compatibility mode (Mooneye misc/boot_hwio-C).
+            0xFF4F if self.cgb_hw() => 0xFE | self.ppu.vram_bank,
             0xFF55 if cgb => self.read_hdma5(),
-            0xFF68 if cgb => self.ppu.bcps | 0x40,
+            0xFF68 if self.cgb_hw() => self.ppu.bcps | 0x40,
             0xFF69 if cgb => self.ppu.read_pal(false),
-            0xFF6A if cgb => self.ppu.ocps | 0x40,
+            0xFF6A if self.cgb_hw() => self.ppu.ocps | 0x40,
             0xFF6B if cgb => self.ppu.read_pal(true),
-            0xFF6C if self.cgb_hw() => 0xFE | self.ppu.opri,
+            0xFF6C if cgb => 0xFE | self.ppu.opri,
             0xFF70 if cgb => 0xF8 | self.wram_bank,
             0xFF72 | 0xFF73 if self.cgb_hw() => self.scratch[(addr - 0xFF72) as usize],
             0xFF74 if cgb => self.scratch[2],
@@ -316,7 +320,7 @@ impl Bus {
         match addr {
             0xFF00 => self.joypad.write(v, &mut self.iflag),
             0xFF01 => self.serial.sb = v,
-            0xFF02 => self.serial.write_sc(v, self.cgb_hw()),
+            0xFF02 => self.serial.write_sc(v, self.cgb),
             0xFF04 => {
                 let old = self.timer.write_div();
                 self.frame_seq_edge(old, 0);
@@ -356,7 +360,7 @@ impl Bus {
             0xFF69 if cgb => self.ppu.write_pal(false, v),
             0xFF6A if cgb => self.ppu.ocps = v & 0xBF,
             0xFF6B if cgb => self.ppu.write_pal(true, v),
-            0xFF6C if self.cgb_hw() => self.ppu.opri = v & 1,
+            0xFF6C if cgb => self.ppu.opri = v & 1,
             0xFF70 if cgb => self.wram_bank = if v & 7 == 0 { 1 } else { v & 7 },
             0xFF72 | 0xFF73 if self.cgb_hw() => self.scratch[(addr - 0xFF72) as usize] = v,
             0xFF74 if cgb => self.scratch[2] = v,

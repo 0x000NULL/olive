@@ -31,3 +31,8 @@
   RTC registers read their unused bits as 0. Pokémon Red's save persists through a `.sav`.
   Pokémon Crystal's save and clock survive a restart, and the clock follows the host's time
   while the game is off.
+- M7: Game Boy Color. cgb-acid2 matches its reference. A DMG game on a CGB gets the boot ROM's
+  compatibility palettes (by title checksum, from the documented table) and the compatibility-mode
+  register state, so dmg-acid2 matches its CGB reference. Starting an H-Blank DMA with the LCD off
+  copies a block at once, and cancelling keeps the written length (SameSuite's DMA tests pass).
+  Link's Awakening DX, Wario Land 3 and Pokémon Crystal play.

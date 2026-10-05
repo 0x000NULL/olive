@@ -9,7 +9,7 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 
 ### Test ROMs
 
-134 pass, 0 fail, 5 known fail, 9 skipped, 0 without a ROM.
+165 pass, 0 fail, 57 known fail, 14 skipped, 0 without a ROM.
 
 #### M1 — CPU
 
@@ -177,6 +177,8 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 | gb-test-roms/cgb_sound/rom_singles/10-wave trigger while on.gb | PASS | 10-wave trigger while on 00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF 00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF 00 11 22 33 44 55 66 77 88 99 AA BB … |
 | gb-test-roms/cgb_sound/rom_singles/11-regs after power.gb | PASS | 11-regs after power Passed |
 | gb-test-roms/cgb_sound/rom_singles/12-wave.gb | PASS | 12-wave Passed |
+| cgb-acid2 | PASS | matches the reference |
+| dmg-acid2 on a CGB (compatibility palettes) | PASS | matches the reference |
 
 #### M6 — Mappers (Mooneye)
 
@@ -219,9 +221,125 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 | rtc3test v004: Range tests | PASS | every line PASS; pinned after reviewing the screen |
 | rtc3test v004: Sub-second writes | PASS | every line PASS; pinned after reviewing the screen |
 
+#### M7 — CGB (Mooneye misc)
+
+| Test | Result | Notes |
+|---|---|---|
+| mooneye/misc/boot_regs-cgb.gb | PASS | Fibonacci registers |
+| mooneye/misc/boot_div-cgbABCDE.gb | PASS | Fibonacci registers |
+| mooneye/misc/boot_hwio-C.gb | PASS | Fibonacci registers |
+| mooneye/misc/bits/unused_hwio-C.gb | PASS | Fibonacci registers |
+| mooneye/misc/ppu/vblank_stat_intr-C.gb | known fail | M8: CGB PPU line-start timing (see PROGRESS.md). 0x42 registers (test reported failure) |
+| mooneye/misc/boot_div-cgb0.gb | skipped | targets the CGB CPU rev 0; Olive is a later CGB |
+| mooneye/misc/boot_div-A.gb | skipped | targets the GBA (AGB) |
+| mooneye/misc/boot_regs-A.gb | skipped | targets the GBA (AGB) |
+
+#### M8 — SameSuite (apu)
+
+| Test | Result | Notes |
+|---|---|---|
+| samesuite/apu/channel_1/channel_1_align.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_align_cpu.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_delay.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_duty.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_duty_delay.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_extra_length_clocking-cgb0B.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_freq_change.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_freq_change_timing-A.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_freq_change_timing-cgb0BC.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_freq_change_timing-cgbDE.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_nrx2_glitch.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_nrx2_speed_change.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_restart.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_restart_nrx2_glitch.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_stop_div.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_stop_restart.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_sweep.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_sweep_restart.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_sweep_restart_2.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_volume.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_volume_div.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_align.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_align_cpu.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_delay.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_duty.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_duty_delay.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_extra_length_clocking-cgb0B.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_freq_change.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_nrx2_glitch.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_nrx2_speed_change.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_restart.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_restart_nrx2_glitch.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_stop_div.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_stop_restart.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_volume.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_volume_div.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_3/channel_3_and_glitch.gb | PASS | Fibonacci registers |
+| samesuite/apu/channel_3/channel_3_delay.gb | PASS | Fibonacci registers |
+| samesuite/apu/channel_3/channel_3_extra_length_clocking-cgb0.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_3/channel_3_extra_length_clocking-cgbB.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_3/channel_3_first_sample.gb | PASS | Fibonacci registers |
+| samesuite/apu/channel_3/channel_3_freq_change_delay.gb | PASS | Fibonacci registers |
+| samesuite/apu/channel_3/channel_3_restart_delay.gb | PASS | Fibonacci registers |
+| samesuite/apu/channel_3/channel_3_restart_during_delay.gb | PASS | Fibonacci registers |
+| samesuite/apu/channel_3/channel_3_restart_stop_delay.gb | PASS | Fibonacci registers |
+| samesuite/apu/channel_3/channel_3_shift_delay.gb | PASS | Fibonacci registers |
+| samesuite/apu/channel_3/channel_3_shift_skip_delay.gb | PASS | Fibonacci registers |
+| samesuite/apu/channel_3/channel_3_stop_delay.gb | PASS | Fibonacci registers |
+| samesuite/apu/channel_3/channel_3_stop_div.gb | PASS | Fibonacci registers |
+| samesuite/apu/channel_3/channel_3_wave_ram_dac_on_rw.gb | PASS | Fibonacci registers |
+| samesuite/apu/channel_3/channel_3_wave_ram_locked_write.gb | PASS | Fibonacci registers |
+| samesuite/apu/channel_3/channel_3_wave_ram_sync.gb | PASS | Fibonacci registers |
+| samesuite/apu/channel_4/channel_4_align.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_4/channel_4_delay.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_4/channel_4_equivalent_frequencies.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_4/channel_4_extra_length_clocking-cgb0B.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_4/channel_4_freq_change.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_4/channel_4_frequency_alignment.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_4/channel_4_lfsr.gb | PASS | Fibonacci registers |
+| samesuite/apu/channel_4/channel_4_lfsr15.gb | PASS | Fibonacci registers |
+| samesuite/apu/channel_4/channel_4_lfsr_15_7.gb | PASS | Fibonacci registers |
+| samesuite/apu/channel_4/channel_4_lfsr_7_15.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_4/channel_4_lfsr_restart.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_4/channel_4_lfsr_restart_fast.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_4/channel_4_volume_div.gb | PASS | Fibonacci registers |
+| samesuite/apu/div_trigger_volume_10.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/div_write_trigger.gb | PASS | Fibonacci registers |
+| samesuite/apu/div_write_trigger_10.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/div_write_trigger_volume.gb | PASS | Fibonacci registers |
+| samesuite/apu/div_write_trigger_volume_10.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+
+#### M7 — CGB (SameSuite DMA)
+
+| Test | Result | Notes |
+|---|---|---|
+| samesuite/dma/gbc_dma_cont.gb | PASS | Fibonacci registers |
+| samesuite/dma/gdma_addr_mask.gb | PASS | Fibonacci registers |
+| samesuite/dma/hdma_lcd_off.gb | PASS | Fibonacci registers |
+| samesuite/dma/hdma_mode0.gb | PASS | Fibonacci registers |
+
+#### M8 — SameSuite (interrupt)
+
+| Test | Result | Notes |
+|---|---|---|
+| samesuite/interrupt/ei_delay_halt.gb | known fail | M8: SameSuite accuracy pass. unexpected registers at LD B,B: B=FF C=6B D=40 E=F0 H=E0 L=05 |
+
+#### M8 — SameSuite (ppu)
+
+| Test | Result | Notes |
+|---|---|---|
+| samesuite/ppu/blocking_bgpi_increase.gb | PASS | Fibonacci registers |
+
+#### M8 — SameSuite (sgb)
+
+| Test | Result | Notes |
+|---|---|---|
+| samesuite/sgb/command_mlt_req.gb | skipped | Super Game Boy commands; Olive is not an SGB |
+| samesuite/sgb/command_mlt_req_1_incrementing.gb | skipped | Super Game Boy commands; Olive is not an SGB |
+
 ### Games
 
-2 pass, 0 fail, 0 known fail, 0 skipped, 0 without a ROM.
+5 pass, 0 fail, 0 known fail, 0 skipped, 0 without a ROM.
 
 #### M3 — DMG games
 
@@ -229,6 +347,14 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 |---|---|---|
 | Tetris (World) (Rev 1) | PASS | A-TYPE level 0, pieces moved, rotated and dropped |
 | Super Mario Land (World) (Rev 1) | PASS | 1-1: running right, jumping |
+
+#### M7 — Color games
+
+| Test | Result | Notes |
+|---|---|---|
+| Link's Awakening DX (Rev 2) | PASS | new file, Marin's house, her dialogue (window HUD and text box) |
+| Wario Land 3 | PASS | attract, title, language select, the opening scenes |
+| Pokemon Crystal (Rev 1) | PASS | new game (clock set, names), bedroom, saved; save and clock persistence in tests/saves.rs |
 <!-- olive-test:end -->
 
 ## Known failures and their causes

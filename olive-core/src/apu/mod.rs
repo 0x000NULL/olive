@@ -276,9 +276,10 @@ impl Apu {
         self.on = on;
     }
 
-    /// The boot chime leaves channel 1 enabled (NR52 reads 0xF1).
+    /// The boot chime leaves channel 1 enabled (NR52 reads 0xF1) with its envelope decayed to 0.
     pub fn boot_channel1_on(&mut self) {
         self.ch1.on = true;
+        self.ch1.env.volume = 0;
     }
 
     /// DIV-APU: one frame-sequencer step (512 Hz).

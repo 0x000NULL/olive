@@ -79,7 +79,15 @@ The design contract. Change it when the design changes, in the same commit.
 - **DMG game on a CGB:**
   - Registers AF=1180, with B = the title-byte sum for Nintendo-licensed carts.
   - KEY0 = 0x04.
-  - The compatibility palettes come from the title-hash table (M7).
+  - The compatibility palettes come from `compat_palettes.rs`: a generated table of the
+    documented assignments (TCRF "Assigned Palette Configurations").
+    - Nintendo-licensed titles are matched by title checksum, and by the fourth title letter
+      where the checksum is ambiguous; everything else gets the default set.
+    - The chosen set is written to BG palette 0 and OBJ palettes 0 and 1.
+    - OPRI = 1; BCPS/OCPS are left at 0x88/0x90.
+  - The system counter starts at 0x2674 (Mooneye misc/boot_div-cgbABCDE).
+  - In compatibility mode VBK, BCPS and OCPS stay readable, and KEY1, SVBK, BCPD/OCPD, OPRI and
+    FF74 are unmapped (Mooneye misc/boot_hwio-C, unused_hwio-C).
 
 ## Picture
 

@@ -7,6 +7,7 @@ pub mod apu;
 pub mod boot;
 pub mod bus;
 pub mod cart;
+pub mod compat_palettes;
 pub mod cpu;
 pub mod joypad;
 pub mod ppu;
@@ -79,7 +80,7 @@ impl Gb {
         let cgb_game = model == Model::Cgb && header.cgb != CgbFlag::DmgOnly;
         let rom_crc = cart.crc32;
         let mut bus = Bus::new(cart, model, cgb_game);
-        boot::io(&mut bus);
+        boot::io(&mut bus, &header);
         let cpu = boot::cpu(model, cgb_game, &header, header.header_checksum == 0);
         Ok(Gb { cpu, bus, header, rom_crc, rom: rom.to_vec(), options, trace: None, trace_skip: false })
     }

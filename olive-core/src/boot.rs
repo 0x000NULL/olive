@@ -9,6 +9,9 @@ use crate::Model;
 
 /// Initial system counter (DIV = top byte) at PC=0x0100.
 pub const DMG_DIV: u16 = 0xABC8;
+/// A DMG game on a CGB (the boot ROM's compatibility path; Mooneye misc/boot_div-cgbABCDE).
+pub const CGB_DMG_DIV: u16 = 0x2674;
+/// A Color game on a CGB. No test pins this path's length yet: unverified.
 pub const CGB_DIV: u16 = 0x1EA0;
 
 pub fn cpu(model: Model, cgb_game: bool, header: &Header, checksum_zero: bool) -> Cpu {
@@ -34,17 +37,36 @@ pub fn cpu(model: Model, cgb_game: bool, header: &Header, checksum_zero: bool) -
             c.b = if header.is_nintendo() { header.title_hash() } else { 0 };
             c.c = 0x00;
             c.set_de(0x0008);
-            c.set_hl(0x007C);
+            c.set_hl(if c.b == 0x43 || c.b == 0x58 { 0x991A } else { 0x007C });
         }
     }
     c
 }
 
-pub fn io(bus: &mut Bus) {
+/// The CGB boot ROM's palette choice for a DMG game (Pan Docs "Compatibility palettes"):
+/// Nintendo-licensed titles are looked up by title checksum, using the fourth title letter where
+/// the checksum alone is ambiguous; everything else gets the default set.
+pub fn compat_palettes(header: &Header) -> [[u16; 4]; 3] {
+    use crate::compat_palettes::{ASSIGNED, DEFAULT, SETS};
+    if !header.is_nintendo() {
+        return SETS[DEFAULT];
+    }
+    let sum = header.title_hash();
+    let letter = header.title_bytes[3];
+    let rows = ASSIGNED.iter().filter(|r| r.0 == sum);
+    let pick = rows.clone().find(|r| r.1 == Some(letter)).or_else(|| rows.clone().find(|r| r.1.is_none()));
+    SETS[pick.map_or(DEFAULT, |r| r.2 as usize)]
+}
+
+pub fn io(bus: &mut Bus, header: &Header) {
     let cgb_hw = bus.model == Model::Cgb;
     bus.joypad.select = 0x00;
     bus.serial.sc = 0;
-    bus.timer.counter = if cgb_hw { CGB_DIV } else { DMG_DIV };
+    bus.timer.counter = match (cgb_hw, bus.cgb) {
+        (false, _) => DMG_DIV,
+        (true, false) => CGB_DMG_DIV,
+        (true, true) => CGB_DIV,
+    };
     bus.timer.tac = 0;
     bus.iflag = 0x01;
     // Sound: the boot ROM's chime leaves channel 1 on.
@@ -71,6 +93,9 @@ pub fn io(bus: &mut Bus) {
         (0xFF24, 0x77),
         (0xFF25, 0xF3),
     ] {
+        // The values are the registers' read-back; bit 7 of NRx4 is the trigger, which the boot
+        // ROM's chime used long ago, so it is not replayed here.
+        let v = if matches!(a, 0xFF14 | 0xFF19 | 0xFF1E | 0xFF23) { v & 0x7F } else { v };
         bus.apu.write(a, v);
     }
     bus.apu.boot_channel1_on();
@@ -88,8 +113,28 @@ pub fn io(bus: &mut Bus) {
     p.dot = 400;
     bus.dma.reg = 0xFF;
     if cgb_hw {
-        bus.key0 = if bus.cgb { 0x80 } else { 0x04 };
+        // The CGB boot ROM leaves both joypad select lines high (P1 reads 0xFF).
+        bus.joypad.select = 0x30;
         bus.ppu.bg_pal.fill(0xFF);
+        if bus.cgb {
+            bus.key0 = 0x80;
+        } else {
+            // Compatibility mode: DMG object priority and the palettes picked for this title.
+            bus.key0 = 0x04;
+            bus.ppu.opri = 1;
+            let [bg, obj0, obj1] = compat_palettes(header);
+            let put = |pal: &mut [u8], at: usize, colors: [u16; 4]| {
+                for (i, c) in colors.iter().enumerate() {
+                    pal[at + i * 2..at + i * 2 + 2].copy_from_slice(&c.to_le_bytes());
+                }
+            };
+            put(&mut bus.ppu.bg_pal, 0, bg);
+            put(&mut bus.ppu.obj_pal, 0, obj0);
+            put(&mut bus.ppu.obj_pal, 8, obj1);
+            // The palette indices are left where the boot ROM's auto-incrementing writes ended.
+            bus.ppu.bcps = 0x88;
+            bus.ppu.ocps = 0x90;
+        }
     }
     if !cgb_hw {
         logo_tiles(bus);

@@ -24,3 +24,35 @@ golden = "c6ef46ab0be713d0"
 milestone = "M3 — DMG games"
 name = "Super Mario Land (World) (Rev 1)"
 note = "1-1: running right, jumping"
+
+# --- M7: Color games -----------------------------------------------------------------------
+
+[[rom]]
+path = "gbc/Legend of Zelda, The - Link's Awakening DX (USA, Europe) (Rev 2) (SGB Enhanced) (GB Compatible).gbc"
+check = "none"
+frames = 2800
+input_file = "tests/inputs/ladx.toml"
+golden = "152b4722484f7c87"
+milestone = "M7 — Color games"
+name = "Link's Awakening DX (Rev 2)"
+note = "new file, Marin's house, her dialogue (window HUD and text box)"
+
+[[rom]]
+path = "gbc/Wario Land 3 (World) (En,Ja).gbc"
+check = "none"
+frames = 4800
+input_file = "tests/inputs/wl3.toml"
+golden = "7cf27e2e638fd528"
+milestone = "M7 — Color games"
+name = "Wario Land 3"
+note = "attract, title, language select, the opening scenes"
+
+[[rom]]
+path = "gbc/Pokemon - Crystal Version (USA, Europe) (Rev 1).gbc"
+check = "none"
+frames = 6800
+input_file = "tests/inputs/crystal-new-game-save.toml"
+golden = "7b9e33efa5b756db"
+milestone = "M7 — Color games"
+name = "Pokemon Crystal (Rev 1)"
+note = "new game (clock set, names), bedroom, saved; save and clock persistence in tests/saves.rs"
