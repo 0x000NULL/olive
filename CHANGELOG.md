@@ -10,8 +10,9 @@ Accuracy and more cartridges.
 - `EI` followed by `HALT` with an interrupt waiting now behaves as on hardware.
 - New cartridge types: HuC1, MBC7 (tilt sensor and EEPROM saves) and the Pocket Camera (no
   camera: captures come out blank).
-- Save states from v0.1.0 can't be loaded (the state format changed); they show as unloadable.
-  Battery saves (`.sav`, including the cartridge clock) carry over unchanged.
+- Save states from v0.1.0 can't be loaded (the state format changed). A game that would have
+  resumed from one starts fresh and says so; battery saves (`.sav`, including the cartridge
+  clock) carry over unchanged.
 
 ## v0.1.0 — 2026-10-05
 
