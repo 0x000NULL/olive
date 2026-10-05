@@ -68,6 +68,8 @@ pub struct Gb {
     options: Options,
     /// A trace line per instruction goes here when set (Gameboy Doctor format).
     pub trace: Option<Box<dyn std::io::Write>>,
+    /// The last step was an interrupt dispatch (no trace line before the handler's first opcode).
+    trace_skip: bool,
 }
 
 impl Gb {
@@ -79,7 +81,7 @@ impl Gb {
         let mut bus = Bus::new(cart, model, cgb_game);
         boot::io(&mut bus);
         let cpu = boot::cpu(model, cgb_game, &header, header.header_checksum == 0);
-        Ok(Gb { cpu, bus, header, rom_crc, rom: rom.to_vec(), options, trace: None })
+        Ok(Gb { cpu, bus, header, rom_crc, rom: rom.to_vec(), options, trace: None, trace_skip: false })
     }
 
     /// Power-cycle, keeping the battery RAM and the clock.
@@ -117,31 +119,43 @@ impl Gb {
 
     /// Run one instruction (or interrupt dispatch, or one halted M-cycle).
     pub fn step(&mut self) {
-        if let Some(t) = self.trace.as_mut()
-            && self.cpu.state == RunState::Running {
-                let c = &self.cpu;
-                let pc = c.pc;
-                let m = |o: u16| self.bus.peek(pc.wrapping_add(o));
-                let _ = writeln!(
-                    t,
-                    "A:{:02X} F:{:02X} B:{:02X} C:{:02X} D:{:02X} E:{:02X} H:{:02X} L:{:02X} SP:{:04X} PC:{:04X} PCMEM:{:02X},{:02X},{:02X},{:02X}",
-                    c.a,
-                    c.f,
-                    c.b,
-                    c.c,
-                    c.d,
-                    c.e,
-                    c.h,
-                    c.l,
-                    c.sp,
-                    pc,
-                    m(0),
-                    m(1),
-                    m(2),
-                    m(3)
-                );
-            }
+        // Trace lines follow Gameboy Doctor's convention: one line before each executed opcode,
+        // none while halted, and an interrupt dispatch merged with the first instruction of the
+        // handler (no line for the state at the vector).
+        let waking = self.cpu.state == RunState::Halted && cpu::CpuBus::pending(&self.bus) != 0;
+        if self.trace.is_some() && (self.cpu.state == RunState::Running || waking) && !self.trace_skip {
+            self.write_trace_line();
+        }
+        let instrs = self.cpu.instrs;
+        let was_running = self.cpu.state == RunState::Running || waking;
         self.cpu.step(&mut self.bus);
+        self.trace_skip = was_running && self.cpu.instrs == instrs && self.cpu.state == RunState::Running;
+    }
+
+    fn write_trace_line(&mut self) {
+        let c = &self.cpu;
+        let pc = c.pc;
+        let m = |o: u16| self.bus.peek(pc.wrapping_add(o));
+        let line = format!(
+            "A:{:02X} F:{:02X} B:{:02X} C:{:02X} D:{:02X} E:{:02X} H:{:02X} L:{:02X} SP:{:04X} PC:{:04X} PCMEM:{:02X},{:02X},{:02X},{:02X}",
+            c.a,
+            c.f,
+            c.b,
+            c.c,
+            c.d,
+            c.e,
+            c.h,
+            c.l,
+            c.sp,
+            pc,
+            m(0),
+            m(1),
+            m(2),
+            m(3)
+        );
+        if let Some(t) = self.trace.as_mut() {
+            let _ = writeln!(t, "{line}");
+        }
     }
 
     /// Run until the next V-Blank (or a frame's worth of time with the LCD off).
