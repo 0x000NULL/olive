@@ -9,7 +9,7 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 
 ### Test ROMs
 
-168 pass, 0 fail, 54 known fail, 14 skipped, 0 without a ROM.
+169 pass, 0 fail, 53 known fail, 14 skipped, 0 without a ROM.
 
 #### M1 — CPU
 
@@ -122,7 +122,7 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 | mooneye/acceptance/ppu/lcdon_timing-GS.gb | PASS | Fibonacci registers |
 | mooneye/acceptance/ppu/lcdon_write_timing-GS.gb | PASS | Fibonacci registers |
 | mooneye/acceptance/ppu/stat_irq_blocking.gb | PASS | Fibonacci registers |
-| mooneye/acceptance/ppu/stat_lyc_onoff.gb | known fail | M8: LY=LYC flag behaviour across LCD off/on and line starts. 0x42 registers (test reported failure) |
+| mooneye/acceptance/ppu/stat_lyc_onoff.gb | PASS | Fibonacci registers |
 | mooneye/acceptance/ppu/vblank_stat_intr-GS.gb | PASS | Fibonacci registers |
 
 #### M3 — OAM DMA (Mooneye)

@@ -50,6 +50,8 @@ pub struct Ppu {
     fifo: render::Fifo,
     /// The 4 dots between LY moving on and the next line starting: LY=LYC reads false.
     lyc_blank: bool,
+    /// The latched LY=LYC comparison.
+    lyc_flag: bool,
 
     /// Internal window line counter.
     window_line: u8,
@@ -102,6 +104,7 @@ impl Ppu {
             dot: 0,
             fifo: render::Fifo::default(),
             lyc_blank: false,
+            lyc_flag: false,
 
             window_line: 0,
             wy_hit: false,
@@ -125,8 +128,10 @@ impl Ppu {
         self.lcdc & 0x80 != 0
     }
 
+    /// The latched LY=LYC flag. The comparison only runs while the PPU does: with the LCD off
+    /// the flag keeps its last value and LYC writes do not move it (Mooneye stat_lyc_onoff).
     fn coincidence(&self) -> bool {
-        self.ly == self.lyc && !self.lyc_blank
+        self.lyc_flag
     }
 
     pub fn read_stat(&self) -> u8 {
@@ -154,7 +159,8 @@ impl Ppu {
             self.ly = 0;
             self.dot = 0;
             self.mode = 0;
-            self.stat_line = false;
+            // The STAT interrupt line keeps its level: a flag that stays set across off and on
+            // makes no new edge (Mooneye stat_lyc_onoff round 2).
             self.window_line = 0;
             self.wy_hit = false;
         } else if !was_on && self.lcd_on() {
@@ -162,6 +168,7 @@ impl Ppu {
             self.ly = 0;
             self.dot = 0;
             self.mode = 0;
+            self.lyc_blank = false;
             self.first_line = true;
             self.update_stat(iflag);
         }
@@ -244,6 +251,9 @@ impl Ppu {
     }
 
     fn update_stat(&mut self, iflag: &mut u8) {
+        if self.lcd_on() {
+            self.lyc_flag = self.ly == self.lyc && !self.lyc_blank;
+        }
         let s = self.stat_sel;
         let line = self.lcd_on()
             && ((s & 0x40 != 0 && self.coincidence())

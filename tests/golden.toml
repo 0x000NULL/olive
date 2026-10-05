@@ -437,7 +437,6 @@ milestone = "M3 — PPU (Mooneye)"
 path = "mooneye/acceptance/ppu/stat_lyc_onoff.gb"
 check = "mooneye"
 milestone = "M3 — PPU (Mooneye)"
-known_fail = "M8: LY=LYC flag behaviour across LCD off/on and line starts"
 
 [[rom]]
 path = "mooneye/acceptance/ppu/vblank_stat_intr-GS.gb"
