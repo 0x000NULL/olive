@@ -386,6 +386,21 @@ Fixed in M8 and now passing:
 - SameSuite's DMA tests, ei_delay_halt, and the square-channel delay, stop_restart, volume,
   freq_change and DIV-APU-skip tests
 
+## Cartridges
+
+- **Supported:**
+  - ROM only, MBC1 (with MBC1M multicart detection), MBC2, MBC3 (with its clock), MBC5 (with
+    rumble).
+  - HuC1 (the IR port reads "no light").
+  - MBC7 (accelerometer through `Gb::set_tilt`, 93LC56 EEPROM).
+  - Pocket Camera as a stub: captures finish at once with a blank picture.
+- **Refused with "unsupported cartridge mapper":**
+  - HuC3 (Robopon: RTC, IR and speaker over a command interface)
+  - MBC6 (Net de Get: split banking and flash memory)
+  - MMM01 (a few multi-game carts: a two-stage mapping mode)
+  - TAMA5
+  - These are rare Japan-only boards. Nothing in the test sets or the library uses them yet.
+
 ## Deliberate divergences
 
 - Gameboy Doctor's truth logs read IF ($FF0F) with bits 5-7 clear; Olive reads them as 1, as
