@@ -9,3 +9,7 @@
 - M1: blargg cpu_instrs (all 11), instr_timing, mem_timing and mem_timing-2 pass. The
   per-instruction trace (`--trace`, Gameboy Doctor format) equals the doctor's truth logs for
   every cpu_instrs single.
+- M2: Mooneye acceptance timer/*, interrupts/* and the EI/DI/HALT tests pass, as do the
+  CPU-timing, OAM DMA, post-boot (DMG ABC) and most PPU interrupt tests. Interrupts are sampled
+  at the end of the opcode fetch, HALT is a repeated fetch, the serial clock follows the system
+  counter, and the post-boot system counter is 0xABC8.

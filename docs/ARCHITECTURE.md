@@ -26,6 +26,8 @@ The design contract. Change it when the design changes, in the same commit.
   - Each component tracks its own next event: PPU mode edges inside the line, the TIMA reload
     state, the remaining serial bits, the HDMA block on the H-Blank edge, the next audio sample.
   - `Gb::run_frame` simply runs instructions until the PPU reports V-Blank.
+- **The serial clock** is a falling edge of system-counter bit 8 (8192 Hz), or bit 3 with the CGB
+  fast clock, so transfers stay aligned with DIV.
 - **The APU frame sequencer** clocks on the falling edge of system-counter bit 12 (bit 13 in double
   speed), the "DIV-APU" event. Writing DIV can clock it, as on hardware.
 
@@ -33,10 +35,19 @@ The design contract. Change it when the design changes, in the same commit.
 
 - **Bus abstraction.** `Cpu::step` runs one instruction, one interrupt dispatch, or one M-cycle of
   HALT/STOP, against `impl CpuBus`. Unit tests use a flat 64 KiB bus.
-- **Interrupt dispatch** takes 5 M-cycles: two idle, push PC high, push PC low, jump.
-  - The vector is chosen after the high byte is pushed.
-  - A push that writes IE can therefore cancel the dispatch, which then jumps to 0x0000.
+- **Interrupts are sampled at the end of the opcode fetch**, not before it.
+  - A pending interrupt (with IME=1) discards the fetched byte. That fetch is the first of the
+    dispatch's 5 M-cycles: the fetch, idle, push PC high, push PC low, idle.
+  - The vector is chosen after the high byte is pushed, so a push that writes IE can cancel the
+    dispatch, which then jumps to 0x0000.
+  - Evidence: Mooneye `rapid_toggle` (a TAC-write overflow taken before the next instruction) and
+    `di_timing-GS`.
 - **EI** sets IME after the following instruction (`ei_delay`).
+- **HALT is a repeated fetch.** Each halted M-cycle reads the opcode after HALT and samples
+  interrupts at its end:
+  - with IME=1 that fetch starts the dispatch;
+  - with IME=0 the fetched opcode runs at once, with no extra wake cycle.
+  - Evidence: `halt_ime1_timing2-GS`, `halt_ime0_nointr_timing`.
 - **HALT bug:** HALT with IME=0 and an interrupt pending doesn't halt, and the next opcode byte is
   read twice.
 - **Illegal opcodes** lock the CPU.
@@ -58,7 +69,7 @@ The design contract. Change it when the design changes, in the same commit.
 
 - **DMG:**
   - Registers AF=01B0 (01 80 with a zero header checksum), BC=0013, DE=00D8, HL=014D.
-  - The system counter starts at 0xABCC.
+  - The system counter starts at 0xABC8 (Mooneye `boot_div-dmgABCmgb`, `boot_sclk_align`).
   - The PPU is inside line 153 with LY already 0 (STAT reads 0x85).
   - The I/O values are the documented post-boot values.
   - The logo tiles and map are in VRAM, as the boot ROM leaves them.

@@ -85,3 +85,394 @@ path = "gb-test-roms/mem_timing-2/mem_timing.gb"
 check = "blargg"
 milestone = "M1 — CPU"
 name = "gb-test-roms/mem_timing-2/mem_timing.gb (mem_timing-2)"
+
+# --- Mooneye acceptance (mts-20260714) ---------------------------------------------------
+
+[[rom]]
+path = "mooneye/acceptance/boot_div-S.gb"
+check = "mooneye"
+milestone = "M0 — Post-boot state (Mooneye)"
+skip = "targets the SGB/SGB2; Olive is a DMG (CPU rev ABC) or a CGB"
+
+[[rom]]
+path = "mooneye/acceptance/boot_div-dmg0.gb"
+check = "mooneye"
+milestone = "M0 — Post-boot state (Mooneye)"
+skip = "targets the DMG-0; Olive is a DMG (CPU rev ABC) or a CGB"
+
+[[rom]]
+path = "mooneye/acceptance/boot_div-dmgABCmgb.gb"
+check = "mooneye"
+milestone = "M0 — Post-boot state (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/boot_div2-S.gb"
+check = "mooneye"
+milestone = "M0 — Post-boot state (Mooneye)"
+skip = "targets the SGB/SGB2; Olive is a DMG (CPU rev ABC) or a CGB"
+
+[[rom]]
+path = "mooneye/acceptance/boot_hwio-S.gb"
+check = "mooneye"
+milestone = "M0 — Post-boot state (Mooneye)"
+skip = "targets the SGB/SGB2; Olive is a DMG (CPU rev ABC) or a CGB"
+
+[[rom]]
+path = "mooneye/acceptance/boot_hwio-dmg0.gb"
+check = "mooneye"
+milestone = "M0 — Post-boot state (Mooneye)"
+skip = "targets the DMG-0; Olive is a DMG (CPU rev ABC) or a CGB"
+
+[[rom]]
+path = "mooneye/acceptance/boot_hwio-dmgABCmgb.gb"
+check = "mooneye"
+milestone = "M0 — Post-boot state (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/boot_regs-dmg0.gb"
+check = "mooneye"
+milestone = "M0 — Post-boot state (Mooneye)"
+skip = "targets the DMG-0; Olive is a DMG (CPU rev ABC) or a CGB"
+
+[[rom]]
+path = "mooneye/acceptance/boot_regs-dmgABC.gb"
+check = "mooneye"
+milestone = "M0 — Post-boot state (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/boot_regs-mgb.gb"
+check = "mooneye"
+milestone = "M0 — Post-boot state (Mooneye)"
+skip = "targets the MGB; Olive is a DMG (CPU rev ABC) or a CGB"
+
+[[rom]]
+path = "mooneye/acceptance/boot_regs-sgb.gb"
+check = "mooneye"
+milestone = "M0 — Post-boot state (Mooneye)"
+skip = "targets the SGB; Olive is a DMG (CPU rev ABC) or a CGB"
+
+[[rom]]
+path = "mooneye/acceptance/boot_regs-sgb2.gb"
+check = "mooneye"
+milestone = "M0 — Post-boot state (Mooneye)"
+skip = "targets the SGB2; Olive is a DMG (CPU rev ABC) or a CGB"
+
+[[rom]]
+path = "mooneye/acceptance/serial/boot_sclk_align-dmgABCmgb.gb"
+check = "mooneye"
+milestone = "M0 — Post-boot state (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/add_sp_e_timing.gb"
+check = "mooneye"
+milestone = "M1 — CPU timing and registers (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/bits/mem_oam.gb"
+check = "mooneye"
+milestone = "M1 — CPU timing and registers (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/bits/reg_f.gb"
+check = "mooneye"
+milestone = "M1 — CPU timing and registers (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/bits/unused_hwio-GS.gb"
+check = "mooneye"
+milestone = "M1 — CPU timing and registers (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/call_cc_timing.gb"
+check = "mooneye"
+milestone = "M1 — CPU timing and registers (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/call_cc_timing2.gb"
+check = "mooneye"
+milestone = "M1 — CPU timing and registers (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/call_timing.gb"
+check = "mooneye"
+milestone = "M1 — CPU timing and registers (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/call_timing2.gb"
+check = "mooneye"
+milestone = "M1 — CPU timing and registers (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/div_timing.gb"
+check = "mooneye"
+milestone = "M1 — CPU timing and registers (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/instr/daa.gb"
+check = "mooneye"
+milestone = "M1 — CPU timing and registers (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/jp_cc_timing.gb"
+check = "mooneye"
+milestone = "M1 — CPU timing and registers (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/jp_timing.gb"
+check = "mooneye"
+milestone = "M1 — CPU timing and registers (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/ld_hl_sp_e_timing.gb"
+check = "mooneye"
+milestone = "M1 — CPU timing and registers (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/pop_timing.gb"
+check = "mooneye"
+milestone = "M1 — CPU timing and registers (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/push_timing.gb"
+check = "mooneye"
+milestone = "M1 — CPU timing and registers (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/ret_cc_timing.gb"
+check = "mooneye"
+milestone = "M1 — CPU timing and registers (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/ret_timing.gb"
+check = "mooneye"
+milestone = "M1 — CPU timing and registers (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/reti_intr_timing.gb"
+check = "mooneye"
+milestone = "M1 — CPU timing and registers (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/reti_timing.gb"
+check = "mooneye"
+milestone = "M1 — CPU timing and registers (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/rst_timing.gb"
+check = "mooneye"
+milestone = "M1 — CPU timing and registers (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/timer/div_write.gb"
+check = "mooneye"
+milestone = "M2 — Timer (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/timer/rapid_toggle.gb"
+check = "mooneye"
+milestone = "M2 — Timer (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/timer/tim00.gb"
+check = "mooneye"
+milestone = "M2 — Timer (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/timer/tim00_div_trigger.gb"
+check = "mooneye"
+milestone = "M2 — Timer (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/timer/tim01.gb"
+check = "mooneye"
+milestone = "M2 — Timer (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/timer/tim01_div_trigger.gb"
+check = "mooneye"
+milestone = "M2 — Timer (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/timer/tim10.gb"
+check = "mooneye"
+milestone = "M2 — Timer (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/timer/tim10_div_trigger.gb"
+check = "mooneye"
+milestone = "M2 — Timer (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/timer/tim11.gb"
+check = "mooneye"
+milestone = "M2 — Timer (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/timer/tim11_div_trigger.gb"
+check = "mooneye"
+milestone = "M2 — Timer (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/timer/tima_reload.gb"
+check = "mooneye"
+milestone = "M2 — Timer (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/timer/tima_write_reloading.gb"
+check = "mooneye"
+milestone = "M2 — Timer (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/timer/tma_write_reloading.gb"
+check = "mooneye"
+milestone = "M2 — Timer (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/di_timing-GS.gb"
+check = "mooneye"
+milestone = "M2 — Interrupts, EI/DI/HALT (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/ei_sequence.gb"
+check = "mooneye"
+milestone = "M2 — Interrupts, EI/DI/HALT (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/ei_timing.gb"
+check = "mooneye"
+milestone = "M2 — Interrupts, EI/DI/HALT (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/halt_ime0_ei.gb"
+check = "mooneye"
+milestone = "M2 — Interrupts, EI/DI/HALT (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/halt_ime0_nointr_timing.gb"
+check = "mooneye"
+milestone = "M2 — Interrupts, EI/DI/HALT (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/halt_ime1_timing.gb"
+check = "mooneye"
+milestone = "M2 — Interrupts, EI/DI/HALT (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/halt_ime1_timing2-GS.gb"
+check = "mooneye"
+milestone = "M2 — Interrupts, EI/DI/HALT (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/if_ie_registers.gb"
+check = "mooneye"
+milestone = "M2 — Interrupts, EI/DI/HALT (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/interrupts/ie_push.gb"
+check = "mooneye"
+milestone = "M2 — Interrupts, EI/DI/HALT (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/intr_timing.gb"
+check = "mooneye"
+milestone = "M2 — Interrupts, EI/DI/HALT (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/rapid_di_ei.gb"
+check = "mooneye"
+milestone = "M2 — Interrupts, EI/DI/HALT (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/ppu/hblank_ly_scx_timing-GS.gb"
+check = "mooneye"
+milestone = "M3 — PPU (Mooneye)"
+known_fail = "M3: PPU timing (scanline renderer; FIFO pending)"
+
+[[rom]]
+path = "mooneye/acceptance/ppu/intr_1_2_timing-GS.gb"
+check = "mooneye"
+milestone = "M3 — PPU (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/ppu/intr_2_0_timing.gb"
+check = "mooneye"
+milestone = "M3 — PPU (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/ppu/intr_2_mode0_timing.gb"
+check = "mooneye"
+milestone = "M3 — PPU (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/ppu/intr_2_mode0_timing_sprites.gb"
+check = "mooneye"
+milestone = "M3 — PPU (Mooneye)"
+known_fail = "M3: PPU timing (scanline renderer; FIFO pending)"
+
+[[rom]]
+path = "mooneye/acceptance/ppu/intr_2_mode3_timing.gb"
+check = "mooneye"
+milestone = "M3 — PPU (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/ppu/intr_2_oam_ok_timing.gb"
+check = "mooneye"
+milestone = "M3 — PPU (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/ppu/lcdon_timing-GS.gb"
+check = "mooneye"
+milestone = "M3 — PPU (Mooneye)"
+known_fail = "M3: PPU timing (scanline renderer; FIFO pending)"
+
+[[rom]]
+path = "mooneye/acceptance/ppu/lcdon_write_timing-GS.gb"
+check = "mooneye"
+milestone = "M3 — PPU (Mooneye)"
+known_fail = "M3: PPU timing (scanline renderer; FIFO pending)"
+
+[[rom]]
+path = "mooneye/acceptance/ppu/stat_irq_blocking.gb"
+check = "mooneye"
+milestone = "M3 — PPU (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/ppu/stat_lyc_onoff.gb"
+check = "mooneye"
+milestone = "M3 — PPU (Mooneye)"
+known_fail = "M3: PPU timing (scanline renderer; FIFO pending)"
+
+[[rom]]
+path = "mooneye/acceptance/ppu/vblank_stat_intr-GS.gb"
+check = "mooneye"
+milestone = "M3 — PPU (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/oam_dma/basic.gb"
+check = "mooneye"
+milestone = "M3 — OAM DMA (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/oam_dma/reg_read.gb"
+check = "mooneye"
+milestone = "M3 — OAM DMA (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/oam_dma/sources-GS.gb"
+check = "mooneye"
+milestone = "M3 — OAM DMA (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/oam_dma_restart.gb"
+check = "mooneye"
+milestone = "M3 — OAM DMA (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/oam_dma_start.gb"
+check = "mooneye"
+milestone = "M3 — OAM DMA (Mooneye)"
+
+[[rom]]
+path = "mooneye/acceptance/oam_dma_timing.gb"
+check = "mooneye"
+milestone = "M3 — OAM DMA (Mooneye)"

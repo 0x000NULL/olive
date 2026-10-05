@@ -115,7 +115,7 @@ impl Bus {
         self.mcycles += 1;
         let old = self.timer.tick(&mut self.iflag);
         self.frame_seq_edge(old, self.timer.counter);
-        self.serial.tick(&mut self.iflag);
+        self.serial.tick(old, self.timer.counter, &mut self.iflag);
         self.dma_step();
         let dots = if self.double_speed { 2 } else { 4 };
         self.dots += dots as u64;

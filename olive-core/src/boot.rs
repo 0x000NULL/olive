@@ -8,7 +8,7 @@ use crate::cpu::Cpu;
 use crate::Model;
 
 /// Initial system counter (DIV = top byte) at PC=0x0100.
-pub const DMG_DIV: u16 = 0xABCC;
+pub const DMG_DIV: u16 = 0xABC8;
 pub const CGB_DIV: u16 = 0x1EA0;
 
 pub fn cpu(model: Model, cgb_game: bool, header: &Header, checksum_zero: bool) -> Cpu {

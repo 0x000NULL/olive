@@ -9,7 +9,7 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 
 ### Test ROMs
 
-15 pass, 0 fail, 0 known fail, 0 skipped, 0 without a ROM.
+76 pass, 0 fail, 5 known fail, 9 skipped, 0 without a ROM.
 
 #### M1 — CPU
 
@@ -30,6 +30,111 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 | gb-test-roms/instr_timing/instr_timing.gb | PASS | instr_timing Passed |
 | gb-test-roms/mem_timing/mem_timing.gb | PASS | mem_timing 01:ok 02:ok 03:ok Passed |
 | gb-test-roms/mem_timing-2/mem_timing.gb (mem_timing-2) | PASS | mem_timing 01:ok 02:ok 03:ok Passed |
+
+#### M0 — Post-boot state (Mooneye)
+
+| Test | Result | Notes |
+|---|---|---|
+| mooneye/acceptance/boot_div-S.gb | skipped | targets the SGB/SGB2; Olive is a DMG (CPU rev ABC) or a CGB |
+| mooneye/acceptance/boot_div-dmg0.gb | skipped | targets the DMG-0; Olive is a DMG (CPU rev ABC) or a CGB |
+| mooneye/acceptance/boot_div-dmgABCmgb.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/boot_div2-S.gb | skipped | targets the SGB/SGB2; Olive is a DMG (CPU rev ABC) or a CGB |
+| mooneye/acceptance/boot_hwio-S.gb | skipped | targets the SGB/SGB2; Olive is a DMG (CPU rev ABC) or a CGB |
+| mooneye/acceptance/boot_hwio-dmg0.gb | skipped | targets the DMG-0; Olive is a DMG (CPU rev ABC) or a CGB |
+| mooneye/acceptance/boot_hwio-dmgABCmgb.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/boot_regs-dmg0.gb | skipped | targets the DMG-0; Olive is a DMG (CPU rev ABC) or a CGB |
+| mooneye/acceptance/boot_regs-dmgABC.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/boot_regs-mgb.gb | skipped | targets the MGB; Olive is a DMG (CPU rev ABC) or a CGB |
+| mooneye/acceptance/boot_regs-sgb.gb | skipped | targets the SGB; Olive is a DMG (CPU rev ABC) or a CGB |
+| mooneye/acceptance/boot_regs-sgb2.gb | skipped | targets the SGB2; Olive is a DMG (CPU rev ABC) or a CGB |
+| mooneye/acceptance/serial/boot_sclk_align-dmgABCmgb.gb | PASS | Fibonacci registers |
+
+#### M1 — CPU timing and registers (Mooneye)
+
+| Test | Result | Notes |
+|---|---|---|
+| mooneye/acceptance/add_sp_e_timing.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/bits/mem_oam.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/bits/reg_f.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/bits/unused_hwio-GS.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/call_cc_timing.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/call_cc_timing2.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/call_timing.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/call_timing2.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/div_timing.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/instr/daa.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/jp_cc_timing.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/jp_timing.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/ld_hl_sp_e_timing.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/pop_timing.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/push_timing.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/ret_cc_timing.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/ret_timing.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/reti_intr_timing.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/reti_timing.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/rst_timing.gb | PASS | Fibonacci registers |
+
+#### M2 — Timer (Mooneye)
+
+| Test | Result | Notes |
+|---|---|---|
+| mooneye/acceptance/timer/div_write.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/timer/rapid_toggle.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/timer/tim00.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/timer/tim00_div_trigger.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/timer/tim01.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/timer/tim01_div_trigger.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/timer/tim10.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/timer/tim10_div_trigger.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/timer/tim11.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/timer/tim11_div_trigger.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/timer/tima_reload.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/timer/tima_write_reloading.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/timer/tma_write_reloading.gb | PASS | Fibonacci registers |
+
+#### M2 — Interrupts, EI/DI/HALT (Mooneye)
+
+| Test | Result | Notes |
+|---|---|---|
+| mooneye/acceptance/di_timing-GS.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/ei_sequence.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/ei_timing.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/halt_ime0_ei.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/halt_ime0_nointr_timing.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/halt_ime1_timing.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/halt_ime1_timing2-GS.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/if_ie_registers.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/interrupts/ie_push.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/intr_timing.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/rapid_di_ei.gb | PASS | Fibonacci registers |
+
+#### M3 — PPU (Mooneye)
+
+| Test | Result | Notes |
+|---|---|---|
+| mooneye/acceptance/ppu/hblank_ly_scx_timing-GS.gb | known fail | M3: PPU timing (scanline renderer; FIFO pending). 0x42 registers (test reported failure) |
+| mooneye/acceptance/ppu/intr_1_2_timing-GS.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/ppu/intr_2_0_timing.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/ppu/intr_2_mode0_timing.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/ppu/intr_2_mode0_timing_sprites.gb | known fail | M3: PPU timing (scanline renderer; FIFO pending). 0x42 registers (test reported failure) |
+| mooneye/acceptance/ppu/intr_2_mode3_timing.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/ppu/intr_2_oam_ok_timing.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/ppu/lcdon_timing-GS.gb | known fail | M3: PPU timing (scanline renderer; FIFO pending). 0x42 registers (test reported failure) |
+| mooneye/acceptance/ppu/lcdon_write_timing-GS.gb | known fail | M3: PPU timing (scanline renderer; FIFO pending). 0x42 registers (test reported failure) |
+| mooneye/acceptance/ppu/stat_irq_blocking.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/ppu/stat_lyc_onoff.gb | known fail | M3: PPU timing (scanline renderer; FIFO pending). 0x42 registers (test reported failure) |
+| mooneye/acceptance/ppu/vblank_stat_intr-GS.gb | PASS | Fibonacci registers |
+
+#### M3 — OAM DMA (Mooneye)
+
+| Test | Result | Notes |
+|---|---|---|
+| mooneye/acceptance/oam_dma/basic.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/oam_dma/reg_read.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/oam_dma/sources-GS.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/oam_dma_restart.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/oam_dma_start.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/oam_dma_timing.gb | PASS | Fibonacci registers |
 
 ### Games
 

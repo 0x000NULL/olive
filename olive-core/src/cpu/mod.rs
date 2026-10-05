@@ -122,23 +122,42 @@ impl Cpu {
                 }
             }
             RunState::Halted => {
+                // A halted CPU keeps fetching the opcode after HALT, one M-cycle at a time, and
+                // samples interrupts at the end of each fetch like a running CPU does. With
+                // IME=1 that fetch starts the dispatch; with IME=0 the fetched opcode runs.
+                let op = bus.read(self.pc);
                 if bus.pending() == 0 {
-                    bus.idle();
                     return;
                 }
-                // Waking takes one extra M-cycle before the next fetch or the dispatch.
                 self.state = RunState::Running;
-                bus.idle();
+                if self.ime {
+                    self.dispatch(bus);
+                } else {
+                    self.pc = self.pc.wrapping_add(1);
+                    self.run_opcode(op, bus);
+                }
+                return;
             }
             RunState::Running => {}
         }
 
+        // Interrupts are sampled at the end of the opcode fetch: a pending one discards the
+        // fetched byte, and that fetch is the first of the dispatch's five M-cycles.
+        let op = bus.read(self.pc);
         if self.ime && bus.pending() != 0 {
             self.dispatch(bus);
             return;
         }
+        if self.halt_bug {
+            self.halt_bug = false;
+        } else {
+            self.pc = self.pc.wrapping_add(1);
+        }
+        self.run_opcode(op, bus);
+    }
 
-        let op = self.fetch_opcode(bus);
+    /// Execute an opcode whose fetch has already happened.
+    fn run_opcode(&mut self, op: u8, bus: &mut impl CpuBus) {
         if op == 0x40 {
             self.hit_ld_b_b = true;
         }
@@ -152,12 +171,12 @@ impl Cpu {
         }
     }
 
-    /// Interrupt dispatch: 5 M-cycles. The vector is chosen after the high byte of PC is pushed,
-    /// so a push that overwrites IE can cancel the interrupt (then PC = 0x0000).
+    /// Interrupt dispatch after the discarded fetch: 4 more M-cycles (5 in all). The vector is
+    /// chosen after the high byte of PC is pushed, so a push that overwrites IE can cancel the
+    /// interrupt (then PC = 0x0000).
     fn dispatch(&mut self, bus: &mut impl CpuBus) {
         self.ime = false;
         self.ei_delay = 0;
-        bus.idle();
         bus.idle();
         self.sp = self.sp.wrapping_sub(1);
         bus.write(self.sp, (self.pc >> 8) as u8);
@@ -172,16 +191,6 @@ impl Cpu {
             self.pc = 0x40 + 8 * bit as u16;
         }
         bus.idle();
-    }
-
-    fn fetch_opcode(&mut self, bus: &mut impl CpuBus) -> u8 {
-        let op = bus.read(self.pc);
-        if self.halt_bug {
-            self.halt_bug = false;
-        } else {
-            self.pc = self.pc.wrapping_add(1);
-        }
-        op
     }
 
     fn imm8(&mut self, bus: &mut impl CpuBus) -> u8 {

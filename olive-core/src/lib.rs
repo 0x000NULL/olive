@@ -122,21 +122,32 @@ impl Gb {
         // Trace lines follow Gameboy Doctor's convention: one line before each executed opcode,
         // none while halted, and an interrupt dispatch merged with the first instruction of the
         // handler (no line for the state at the vector).
-        let waking = self.cpu.state == RunState::Halted && cpu::CpuBus::pending(&self.bus) != 0;
-        if self.trace.is_some() && (self.cpu.state == RunState::Running || waking) && !self.trace_skip {
-            self.write_trace_line();
+        if self.trace.is_none() {
+            self.cpu.step(&mut self.bus);
+            return;
         }
+        let halted = self.cpu.state == RunState::Halted;
+        // A halted CPU can wake and run an opcode within one step; registers do not change while
+        // halted, so the line is taken before the step and written if an opcode ran.
+        let line = (self.cpu.state == RunState::Running && !self.trace_skip || halted).then(|| self.trace_line());
         let instrs = self.cpu.instrs;
-        let was_running = self.cpu.state == RunState::Running || waking;
+        let was_running = self.cpu.state == RunState::Running;
         self.cpu.step(&mut self.bus);
-        self.trace_skip = was_running && self.cpu.instrs == instrs && self.cpu.state == RunState::Running;
+        let ran = self.cpu.instrs != instrs;
+        if let Some(l) = line
+            && (ran || !halted)
+            && let Some(t) = self.trace.as_mut()
+        {
+            let _ = writeln!(t, "{l}");
+        }
+        self.trace_skip = (was_running || halted) && !ran && self.cpu.state == RunState::Running;
     }
 
-    fn write_trace_line(&mut self) {
+    fn trace_line(&self) -> String {
         let c = &self.cpu;
         let pc = c.pc;
         let m = |o: u16| self.bus.peek(pc.wrapping_add(o));
-        let line = format!(
+        format!(
             "A:{:02X} F:{:02X} B:{:02X} C:{:02X} D:{:02X} E:{:02X} H:{:02X} L:{:02X} SP:{:04X} PC:{:04X} PCMEM:{:02X},{:02X},{:02X},{:02X}",
             c.a,
             c.f,
@@ -152,10 +163,7 @@ impl Gb {
             m(1),
             m(2),
             m(3)
-        );
-        if let Some(t) = self.trace.as_mut() {
-            let _ = writeln!(t, "{line}");
-        }
+        )
     }
 
     /// Run until the next V-Blank (or a frame's worth of time with the LCD off).
