@@ -174,14 +174,27 @@ impl Ppu {
         }
     }
 
-    /// VRAM is unreadable in mode 3.
+    /// VRAM is unreadable in mode 3, and from dot 76 of mode 2 on every line but the first after
+    /// LCD on (Mooneye lcdon_timing-GS).
     pub fn vram_accessible(&self) -> bool {
+        !self.lcd_on() || !(self.mode == 3 || (self.mode == 2 && self.dot >= 76 && !self.first_line))
+    }
+
+    /// OAM is unreadable in modes 2 and 3, and already in the last 4 dots of the line before a
+    /// visible line, when the OAM scan starts (Mooneye lcdon_timing-GS).
+    pub fn oam_accessible(&self) -> bool {
+        !self.lcd_on() || !(self.mode >= 2 || (self.lyc_blank && self.line < 143))
+    }
+
+    /// VRAM writes are refused in mode 3 only (Mooneye lcdon_write_timing-GS).
+    pub fn vram_writable(&self) -> bool {
         !self.lcd_on() || self.mode != 3
     }
 
-    /// OAM is unreadable in modes 2 and 3.
-    pub fn oam_accessible(&self) -> bool {
-        !self.lcd_on() || self.mode < 2
+    /// OAM writes are refused in mode 3 and in mode 2 before dot 76; the last 4 dots of mode 2
+    /// and the end-of-line window take them (Mooneye lcdon_write_timing-GS).
+    pub fn oam_writable(&self) -> bool {
+        !self.lcd_on() || !(self.mode == 3 || (self.mode == 2 && self.dot < 76))
     }
 
     pub fn read_vram(&self, addr: u16) -> u8 {
@@ -192,7 +205,7 @@ impl Ppu {
     }
 
     pub fn write_vram(&mut self, addr: u16, v: u8) {
-        if self.vram_accessible() {
+        if self.vram_writable() {
             self.vram[self.vram_bank as usize * 0x2000 + (addr as usize & 0x1FFF)] = v;
         }
     }
@@ -205,7 +218,7 @@ impl Ppu {
     }
 
     pub fn write_oam(&mut self, addr: u16, v: u8) {
-        if self.oam_accessible() {
+        if self.oam_writable() {
             self.oam[addr as usize & 0xFF] = v;
         }
     }

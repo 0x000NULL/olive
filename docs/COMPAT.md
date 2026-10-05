@@ -9,7 +9,7 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 
 ### Test ROMs
 
-166 pass, 0 fail, 56 known fail, 14 skipped, 0 without a ROM.
+168 pass, 0 fail, 54 known fail, 14 skipped, 0 without a ROM.
 
 #### M1 — CPU
 
@@ -119,8 +119,8 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 | mooneye/acceptance/ppu/intr_2_mode0_timing_sprites.gb | known fail | M8: object-fetch penalty off by a cycle in some X/SCX combinations. 0x42 registers (test reported failure) |
 | mooneye/acceptance/ppu/intr_2_mode3_timing.gb | PASS | Fibonacci registers |
 | mooneye/acceptance/ppu/intr_2_oam_ok_timing.gb | PASS | Fibonacci registers |
-| mooneye/acceptance/ppu/lcdon_timing-GS.gb | known fail | M8: line-0 and line-start timing after LCD on (LY increments 4 dots before mode 2; see PROGRESS.md). 0x42 registers (test reported failure) |
-| mooneye/acceptance/ppu/lcdon_write_timing-GS.gb | known fail | M8: same cause as lcdon_timing-GS. 0x42 registers (test reported failure) |
+| mooneye/acceptance/ppu/lcdon_timing-GS.gb | PASS | Fibonacci registers |
+| mooneye/acceptance/ppu/lcdon_write_timing-GS.gb | PASS | Fibonacci registers |
 | mooneye/acceptance/ppu/stat_irq_blocking.gb | PASS | Fibonacci registers |
 | mooneye/acceptance/ppu/stat_lyc_onoff.gb | known fail | M8: LY=LYC flag behaviour across LCD off/on and line starts. 0x42 registers (test reported failure) |
 | mooneye/acceptance/ppu/vblank_stat_intr-GS.gb | PASS | Fibonacci registers |

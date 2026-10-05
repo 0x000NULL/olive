@@ -422,13 +422,11 @@ milestone = "M3 — PPU (Mooneye)"
 path = "mooneye/acceptance/ppu/lcdon_timing-GS.gb"
 check = "mooneye"
 milestone = "M3 — PPU (Mooneye)"
-known_fail = "M8: line-0 and line-start timing after LCD on (LY increments 4 dots before mode 2; see PROGRESS.md)"
 
 [[rom]]
 path = "mooneye/acceptance/ppu/lcdon_write_timing-GS.gb"
 check = "mooneye"
 milestone = "M3 — PPU (Mooneye)"
-known_fail = "M8: same cause as lcdon_timing-GS"
 
 [[rom]]
 path = "mooneye/acceptance/ppu/stat_irq_blocking.gb"
