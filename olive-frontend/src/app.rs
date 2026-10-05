@@ -55,6 +55,9 @@ fn old_version(why: &str) -> bool {
     why.contains("state format") || why.contains("save state version")
 }
 
+/// How far the MBC7 tilt moves per frame toward the held direction (full tilt in 10 frames).
+const TILT_STEP: f32 = 0.1;
+
 pub fn game_title(rom: &Path) -> String {
     let file = rom.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     match crate::library::names::from_file_name(&file) {
@@ -66,6 +69,8 @@ pub fn game_title(rom: &Path) -> String {
 /// A loaded game and everything that runs it.
 pub struct Session {
     pub gb: Gb,
+    /// MBC7 tilt from the D-pad, eased per frame (see `set_buttons`).
+    tilt: (f32, f32),
     pub rom: PathBuf,
     pub game: String,
     pub saves: SaveManager,
@@ -173,6 +178,7 @@ impl Session {
             input: 0,
             run_ahead: 0,
             resume_prompt: None,
+            tilt: (0.0, 0.0),
             shades: Shades::PeaSoup,
             sav_written,
         })
@@ -312,10 +318,20 @@ impl Session {
         self.rewind.set_capacity((secs as f64 * config::fps() / REWIND_EVERY as f64).round() as usize);
     }
 
-    /// The buttons held (the core's bit order).
+    /// The buttons held (the core's bit order). On an MBC7 cart (Kirby Tilt 'n' Tumble) the
+    /// D-pad also tilts the cart: each call eases the tilt a step toward the held direction, so a
+    /// tap nudges and a hold leans all the way. The game still sees the D-pad for its menus.
     pub fn set_buttons(&mut self, mask: u16) {
         self.input = mask as u8;
         self.gb.set_buttons(self.input);
+        if self.gb.header.mapper == olive_core::MapperKind::Mbc7 {
+            use olive_core::button::{DOWN, LEFT, RIGHT, UP};
+            let held = self.input;
+            let target = |pos: u8, neg: u8| (held & pos != 0) as i8 as f32 - (held & neg != 0) as i8 as f32;
+            let ease = |cur: f32, to: f32| cur + (to - cur).clamp(-TILT_STEP, TILT_STEP);
+            self.tilt = (ease(self.tilt.0, target(RIGHT, LEFT)), ease(self.tilt.1, target(DOWN, UP)));
+            self.gb.set_tilt(self.tilt.0, self.tilt.1);
+        }
     }
 
     /// Power-cycle (the battery save and the clock stay).
@@ -1372,6 +1388,31 @@ mod tests {
         let mut fresh = session(&rom);
         assert!(fresh.load_start_slot(4));
         assert_eq!(fresh.gb.frame_count(), frame, "booted from slot 4");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_d_pad_tilts_an_mbc7_cart_gradually() {
+        let dir = temp("tilt");
+        let rom = dir.join("Tilt (World).gb");
+        std::fs::write(&rom, test_rom(0x22, 0)).unwrap();
+        let mut s = session(&rom);
+        s.set_buttons(olive_core::button::RIGHT as u16);
+        assert!((s.gb.bus.cart.tilt.0 - TILT_STEP).abs() < 1e-6, "one step");
+        for _ in 0..20 {
+            s.set_buttons((olive_core::button::RIGHT | olive_core::button::UP) as u16);
+        }
+        assert_eq!(s.gb.bus.cart.tilt, (1.0, -1.0), "full tilt right and up");
+        for _ in 0..20 {
+            s.set_buttons(0);
+        }
+        assert_eq!(s.gb.bus.cart.tilt, (0.0, 0.0), "back to level");
+        // Other carts never tilt.
+        let other = dir.join("Flat (World).gb");
+        std::fs::write(&other, test_rom(0x00, 0)).unwrap();
+        let mut f = session(&other);
+        f.set_buttons(olive_core::button::RIGHT as u16);
+        assert_eq!(f.gb.bus.cart.tilt, (0.0, 0.0));
         let _ = std::fs::remove_dir_all(&dir);
     }
 

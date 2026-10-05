@@ -32,6 +32,9 @@ picture at N× instead.
 | F6 | write the `.sav` now |
 | Backspace (held) | rewind |
 
+Tilt cartridges (MBC7, such as Kirby Tilt 'n' Tumble): the D-pad tilts the Game Boy as well as
+pressing the D-pad. Hold a direction to lean further; let go and it levels out.
+
 Gamepads: South = A, East = B, Start, Select (Back), the D-pad or the left stick. Guide, or Start
 and Select held for a second, pauses. Every key and button can be changed in Settings › Controls.
 
