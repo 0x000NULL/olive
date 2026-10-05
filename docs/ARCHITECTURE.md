@@ -88,9 +88,20 @@ The design contract. Change it when the design changes, in the same commit.
     colours (the palette picker), as the iOS ABI's `fb_gb_set_dmg_palette` does.
   - On a CGB, each pixel is a BGR555 colour.
   - `Gb::color_output()` says which.
-- **Renderer.** The M0-M2 renderer draws a whole line when mode 3 starts and returns the mode-3
-  length (172 + SCX fine scroll + window + objects). M3 replaces it with a pixel FIFO for
-  mid-line effects.
+- **Renderer: a pixel FIFO** (`ppu/render.rs`), stepped one dot at a time through mode 3. The
+  mode-3 length comes out of the model, not a formula.
+  - **Fetcher:** 2-dot steps (tile, low, high), then it retries the push each dot until the BG
+    FIFO is empty.
+  - **Line start:** the first fetch of a line is done twice, giving 172 dots for a plain line.
+    SCX & 7 pixels are dropped at the start.
+  - **Window:** clears the BG FIFO and restarts the fetcher on the window map (6 dots).
+  - **Objects:** an object at the current X waits for the BG fetcher to finish its fetch, then
+    takes 6 dots (the 6-11 dot penalty).
+  - **Mixing:** objects merge into an 8-pixel object FIFO. On a DMG the first-fetched object
+    keeps the pixel; in CGB mode the lower OAM index wins.
+  - **Mid-line writes:** registers are read when used, so writes during the line show where they
+    land.
+  - **OAM scan:** at the end of mode 2, up to 10 objects in OAM order.
 
 ## Cartridges (`cart/`)
 

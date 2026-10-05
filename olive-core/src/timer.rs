@@ -108,10 +108,9 @@ impl Timer {
     }
 
     pub fn write_tac(&mut self, v: u8) {
-        let c = if std::env::var_os("OLIVE_TACX").is_some() { self.counter.wrapping_sub(4) } else { self.counter };
-        let old = self.signal(c, self.tac);
+        let old = self.signal(self.counter, self.tac);
         self.tac = v & 7;
-        if old && !self.signal(c, self.tac) {
+        if old && !self.signal(self.counter, self.tac) {
             self.inc_tima();
         }
     }

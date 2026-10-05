@@ -47,7 +47,8 @@ pub struct Ppu {
     pub opri: u8,
     pub mode: u8,
     pub dot: u32,
-    mode3_len: u32,
+    fifo: render::Fifo,
+
     /// Internal window line counter.
     window_line: u8,
     /// WY matched LY at some point this frame.
@@ -97,7 +98,8 @@ impl Ppu {
             opri: if cgb { 0 } else { 1 },
             mode: 0,
             dot: 0,
-            mode3_len: 172,
+            fifo: render::Fifo::default(),
+
             window_line: 0,
             wy_hit: false,
             stat_line: false,
@@ -246,6 +248,7 @@ impl Ppu {
 
     fn step_dot(&mut self, iflag: &mut u8) {
         self.dot += 1;
+
         if self.dot == DOTS_PER_LINE {
             self.dot = 0;
             self.first_line = false;
@@ -279,17 +282,23 @@ impl Ppu {
         if self.line >= 144 {
             return;
         }
-        if self.dot == 80 {
+        if self.mode == 3 {
+            if self.fifo.done {
+                self.mode = 0;
+                self.hblank_edge = true;
+                self.update_stat(iflag);
+            } else {
+                self.fifo_dot();
+            }
+        } else if self.dot == 80 {
             if self.ly == self.wy {
                 self.wy_hit = true;
             }
             self.mode = 3;
-            self.mode3_len = self.render_line();
+            self.oam_scan();
+            self.fifo_start();
             self.update_stat(iflag);
-        } else if self.dot == 80 + self.mode3_len {
-            self.mode = 0;
-            self.hblank_edge = true;
-            self.update_stat(iflag);
+            self.fifo_dot();
         } else if self.dot == 1 && self.first_line {
             self.mode = 0;
             self.update_stat(iflag);

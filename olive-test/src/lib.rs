@@ -102,7 +102,9 @@ pub fn write_rgb_png(path: &Path, rgb: &[u8]) -> Result<()> {
 
 /// Read a 160x144 PNG as RGB888.
 pub fn read_png_rgb(path: &Path) -> Result<Vec<u8>> {
-    let dec = png::Decoder::new(std::io::BufReader::new(fs::File::open(path).with_context(|| format!("opening {}", path.display()))?));
+    let mut dec = png::Decoder::new(std::io::BufReader::new(fs::File::open(path).with_context(|| format!("opening {}", path.display()))?));
+    // Palette, low-bit-depth greyscale and 16-bit images all come out as 8-bit samples.
+    dec.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
     let mut reader = dec.read_info()?;
     let mut buf = vec![0; reader.output_buffer_size().ok_or_else(|| anyhow!("png too large"))?];
     let info = reader.next_frame(&mut buf)?;
