@@ -111,6 +111,7 @@ pub fn io(bus: &mut Bus, header: &Header) {
     p.ly = 0;
     p.mode = 1;
     p.dot = 400;
+    p.lyc_flag = p.ly == p.lyc;
     bus.dma.reg = 0xFF;
     if cgb_hw {
         // The CGB boot ROM leaves both joypad select lines high (P1 reads 0xFF).

@@ -51,7 +51,7 @@ pub struct Ppu {
     /// The 4 dots between LY moving on and the next line starting: LY=LYC reads false.
     lyc_blank: bool,
     /// The latched LY=LYC comparison.
-    lyc_flag: bool,
+    pub lyc_flag: bool,
 
     /// Internal window line counter.
     window_line: u8,
