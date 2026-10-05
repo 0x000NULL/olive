@@ -36,3 +36,11 @@
   register state, so dmg-acid2 matches its CGB reference. Starting an H-Blank DMA with the LCD off
   copies a block at once, and cancelling keeps the written length (SameSuite's DMA tests pass).
   Link's Awakening DX, Wario Land 3 and Pokémon Crystal play.
+- M4: the windowed player, built on fruit-basket v0.4.0 and laid out as in the Olive mocks.
+  - Screens: the library with All / Game Boy / Color tabs, the game window, the pause side
+    panel, and the palette screen with a live preview (Pea soup, Pocket, Backlight, Paper; this
+    game or every Game Boy game).
+  - Save states, with the resume point in slot 9, and settings.
+  - Gamepads, rewind, full screen.
+  - The launcher flags: `--slot`, `--no-resume`, `--fullscreen`, `--exit-on-quit`.
+  - Audio-clocked pacing gives 0 underruns in Pokémon Red and Link's Awakening.
