@@ -12,3 +12,6 @@ crate-type = ["rlib"]
 
 [dependencies]
 olive-core = { path = "../olive-core", features = ["savestate"] }
+
+[dev-dependencies]
+olive-core = { path = "../olive-core" }

@@ -16,3 +16,11 @@
 - M3: a pixel-FIFO mode 3. dmg-acid2 matches its reference; 7 of 12 Mooneye PPU tests pass
   (the other 5 are documented); Tetris and Super Mario Land play through input scripts with
   pinned frame hashes.
+- `olive-ffi`: the C ABI for the Fruit Basket iOS app (fruit-basket-ios `docs/CORE-ABI.md` v1.1,
+  `fb_gb_*`), an rlib on olive-core alone. It has all of v1.0, plus `abi_minor`, `display`,
+  `frame_size`, `set_rtc`, `set_dmg_palette` and `is_color`.
+  - RGBA8888 frames: DMG games through four shades (Pea soup by default), Color games from
+    BGR555.
+  - 48 kHz audio in a 200 ms ring.
+  - GBCS save states, and battery RAM with the MBC3 clock footer.
+  - NULL- and panic-safe. Builds for `aarch64-apple-ios` and `aarch64-apple-ios-sim`.
