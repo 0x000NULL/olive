@@ -329,6 +329,10 @@ impl Bus {
             0xFF06 => self.timer.write_tma(v),
             0xFF07 => self.timer.write_tac(v),
             0xFF0F => self.iflag = v & 0x1F,
+            0xFF26 => {
+                let bit = if self.double_speed { 1 << 13 } else { 1 << 12 };
+                self.apu.write_nr52(v, self.timer.counter & bit != 0);
+            }
             0xFF10..=0xFF3F => self.apu.write(addr, v),
             0xFF40 => self.ppu.write_lcdc(v, &mut self.iflag),
             0xFF41 => self.ppu.write_stat(v, &mut self.iflag),

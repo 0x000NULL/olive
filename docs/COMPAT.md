@@ -9,7 +9,7 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 
 ### Test ROMs
 
-178 pass, 0 fail, 37 known fail, 21 skipped, 0 without a ROM.
+181 pass, 0 fail, 34 known fail, 21 skipped, 0 without a ROM.
 
 #### M1 — CPU
 
@@ -303,11 +303,11 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 | samesuite/apu/channel_4/channel_4_lfsr_restart.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_4/channel_4_lfsr_restart_fast.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_4/channel_4_volume_div.gb | PASS | Fibonacci registers |
-| samesuite/apu/div_trigger_volume_10.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/div_trigger_volume_10.gb | PASS | Fibonacci registers |
 | samesuite/apu/div_write_trigger.gb | PASS | Fibonacci registers |
 | samesuite/apu/div_write_trigger_10.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/div_write_trigger_volume.gb | PASS | Fibonacci registers |
-| samesuite/apu/div_write_trigger_volume_10.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/div_write_trigger_volume_10.gb | PASS | Fibonacci registers |
 
 #### M7 — CGB (SameSuite DMA)
 
@@ -322,7 +322,7 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 
 | Test | Result | Notes |
 |---|---|---|
-| samesuite/interrupt/ei_delay_halt.gb | known fail | M8: SameSuite accuracy pass. unexpected registers at LD B,B: B=FF C=6B D=40 E=F0 H=E0 L=05 |
+| samesuite/interrupt/ei_delay_halt.gb | PASS | Fibonacci registers |
 
 #### M8 — SameSuite (ppu)
 

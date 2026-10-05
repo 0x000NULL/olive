@@ -222,6 +222,13 @@ impl Cpu {
     }
 
     fn halt(&mut self, bus: &mut impl CpuBus) {
+        if self.ei_delay == 1 && bus.pending() != 0 {
+            // EI; HALT with an interrupt pending: IME comes on as HALT ends, the interrupt is
+            // taken with HALT as the return address, and HALT runs again after it (SameSuite
+            // interrupt/ei_delay_halt).
+            self.pc = self.pc.wrapping_sub(1);
+            return;
+        }
         if !self.ime && bus.pending() != 0 {
             // HALT bug: no halt, and the next opcode byte is read twice.
             self.halt_bug = true;

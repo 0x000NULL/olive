@@ -36,6 +36,9 @@ pub struct Apu {
     fs_step: u8,
     /// Dots since the last 1 MHz edge (0-3).
     phase: u32,
+    /// Powered on while the DIV-APU bit was high: the first frame-sequencer event is skipped
+    /// (SameSuite apu/div_write_trigger_10).
+    skip_fs: bool,
     // Output: box filter and high-pass filter state.
     acc: u64,
     sum: [f32; 2],
@@ -67,6 +70,7 @@ impl Apu {
             nr51: 0,
             fs_step: 0,
             phase: 0,
+            skip_fs: false,
             acc: 0,
             sum: [0.0; 2],
             weight: 0,
@@ -133,6 +137,15 @@ impl Apu {
             }
         } else {
             w.ram[(addr - 0xFF30) as usize] = v;
+        }
+    }
+
+    /// NR52 written while the DIV-APU bit of the system counter is `div_bit_high`.
+    pub fn write_nr52(&mut self, v: u8, div_bit_high: bool) {
+        let was = self.on;
+        self.write(0xFF26, v);
+        if !was && self.on {
+            self.skip_fs = div_bit_high;
         }
     }
 
@@ -291,6 +304,10 @@ impl Apu {
     /// DIV-APU: one frame-sequencer step (512 Hz).
     pub fn frame_seq(&mut self) {
         if !self.on {
+            return;
+        }
+        if self.skip_fs {
+            self.skip_fs = false;
             return;
         }
         let step = self.fs_step;
