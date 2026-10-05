@@ -13,3 +13,6 @@
   CPU-timing, OAM DMA, post-boot (DMG ABC) and most PPU interrupt tests. Interrupts are sampled
   at the end of the opcode fetch, HALT is a repeated fetch, the serial clock follows the system
   counter, and the post-boot system counter is 0xABC8.
+- M3: a pixel-FIFO mode 3. dmg-acid2 matches its reference; 7 of 12 Mooneye PPU tests pass
+  (the other 5 are documented); Tetris and Super Mario Land play through input scripts with
+  pinned frame hashes.

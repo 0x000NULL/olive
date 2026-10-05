@@ -4,3 +4,23 @@
 
 [defaults]
 frames = 600
+
+[[rom]]
+path = "gb/Tetris (World) (Rev 1).gb"
+check = "none"
+frames = 1000
+input_file = "tests/inputs/tetris.toml"
+golden = "89c7ca09f3b0f358"
+milestone = "M3 — DMG games"
+name = "Tetris (World) (Rev 1)"
+note = "A-TYPE level 0, pieces moved, rotated and dropped"
+
+[[rom]]
+path = "gb/Super Mario Land (World) (Rev 1).gb"
+check = "none"
+frames = 900
+input_file = "tests/inputs/sml.toml"
+golden = "c6ef46ab0be713d0"
+milestone = "M3 — DMG games"
+name = "Super Mario Land (World) (Rev 1)"
+note = "1-1: running right, jumping"

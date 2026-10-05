@@ -1,0 +1,11 @@
+# Tetris (World) (Rev 1): title -> A-TYPE -> level 0 -> play; drop and move pieces.
+steps = [
+  { frame = 300, press = "START" }, { frame = 304, release = "START" },
+  { frame = 360, press = "START" }, { frame = 364, release = "START" },
+  { frame = 420, press = "START" }, { frame = 424, release = "START" },
+  { frame = 520, press = "LEFT" }, { frame = 540, release = "LEFT" },
+  { frame = 560, press = "A" }, { frame = 564, release = "A" },
+  { frame = 580, press = "DOWN" }, { frame = 700, release = "DOWN" },
+  { frame = 760, press = "RIGHT" }, { frame = 790, release = "RIGHT" },
+  { frame = 800, press = "DOWN" }, { frame = 900, release = "DOWN" },
+]

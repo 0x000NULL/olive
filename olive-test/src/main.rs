@@ -41,6 +41,9 @@ enum Cmd {
         /// Write a Gameboy Doctor trace (LY reads 0x90, as the truth logs assume).
         #[arg(long)]
         trace: Option<PathBuf>,
+        /// Input script (TOML `steps`, see input_script.rs).
+        #[arg(long)]
+        input: Option<PathBuf>,
     },
     /// Run a manifest and print (optionally write) the table.
     Suite {
@@ -71,7 +74,7 @@ fn main() -> ExitCode {
 fn run() -> Result<bool> {
     let cli = Cli::parse();
     match cli.cmd {
-        Cmd::Run { rom, frames, check, model, image, png, trace } => {
+        Cmd::Run { rom, frames, check, model, image, png, trace, input } => {
             let model = model.as_deref().map(olive_test::parse_model).transpose()?;
             let mut gb = olive_test::build_gb(&rom, model)?;
             if let Some(t) = &trace {
@@ -79,7 +82,8 @@ fn run() -> Result<bool> {
                 gb.trace = Some(Box::new(std::io::BufWriter::new(std::fs::File::create(t)?)));
             }
             let image = image.map(|p| olive_test::read_png_rgb(&p)).transpose()?;
-            let out = run_and_check(&mut gb, frames, &InputScript::default(), check, None, image.as_deref())?;
+            let script = input.map(|p| InputScript::load(&p)).transpose()?.unwrap_or_default();
+            let out = run_and_check(&mut gb, frames, &script, check, None, image.as_deref())?;
             gb.trace = None;
             if let Some(p) = &png {
                 olive_test::write_png(p, &gb)?;

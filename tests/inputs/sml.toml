@@ -1,0 +1,10 @@
+# Super Mario Land (World) (Rev 1): title -> 1-1; run right, jump.
+steps = [
+  { frame = 200, press = "START" }, { frame = 204, release = "START" },
+  { frame = 400, press = "RIGHT" },
+  { frame = 480, press = "A" }, { frame = 500, release = "A" },
+  { frame = 600, press = "A" }, { frame = 630, release = "A" },
+  { frame = 700, press = "B" },
+  { frame = 760, press = "A" }, { frame = 790, release = "A" },
+  { frame = 880, release = "RIGHT+B" },
+]

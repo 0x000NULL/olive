@@ -9,7 +9,7 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 
 ### Test ROMs
 
-76 pass, 0 fail, 5 known fail, 9 skipped, 0 without a ROM.
+77 pass, 0 fail, 5 known fail, 9 skipped, 0 without a ROM.
 
 #### M1 — CPU
 
@@ -112,17 +112,17 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 
 | Test | Result | Notes |
 |---|---|---|
-| mooneye/acceptance/ppu/hblank_ly_scx_timing-GS.gb | known fail | M3: PPU timing (scanline renderer; FIFO pending). 0x42 registers (test reported failure) |
+| mooneye/acceptance/ppu/hblank_ly_scx_timing-GS.gb | known fail | M8: one M-cycle short from the mode-0 STAT IRQ to LY (see PROGRESS.md, PPU line-start timing). 0x42 registers (test reported failure) |
 | mooneye/acceptance/ppu/intr_1_2_timing-GS.gb | PASS | Fibonacci registers |
 | mooneye/acceptance/ppu/intr_2_0_timing.gb | PASS | Fibonacci registers |
 | mooneye/acceptance/ppu/intr_2_mode0_timing.gb | PASS | Fibonacci registers |
-| mooneye/acceptance/ppu/intr_2_mode0_timing_sprites.gb | known fail | M3: PPU timing (scanline renderer; FIFO pending). 0x42 registers (test reported failure) |
+| mooneye/acceptance/ppu/intr_2_mode0_timing_sprites.gb | known fail | M8: object-fetch penalty off by a cycle in some X/SCX combinations. 0x42 registers (test reported failure) |
 | mooneye/acceptance/ppu/intr_2_mode3_timing.gb | PASS | Fibonacci registers |
 | mooneye/acceptance/ppu/intr_2_oam_ok_timing.gb | PASS | Fibonacci registers |
-| mooneye/acceptance/ppu/lcdon_timing-GS.gb | known fail | M3: PPU timing (scanline renderer; FIFO pending). 0x42 registers (test reported failure) |
-| mooneye/acceptance/ppu/lcdon_write_timing-GS.gb | known fail | M3: PPU timing (scanline renderer; FIFO pending). 0x42 registers (test reported failure) |
+| mooneye/acceptance/ppu/lcdon_timing-GS.gb | known fail | M8: line-0 and line-start timing after LCD on (LY increments 4 dots before mode 2; see PROGRESS.md). 0x42 registers (test reported failure) |
+| mooneye/acceptance/ppu/lcdon_write_timing-GS.gb | known fail | M8: same cause as lcdon_timing-GS. 0x42 registers (test reported failure) |
 | mooneye/acceptance/ppu/stat_irq_blocking.gb | PASS | Fibonacci registers |
-| mooneye/acceptance/ppu/stat_lyc_onoff.gb | known fail | M3: PPU timing (scanline renderer; FIFO pending). 0x42 registers (test reported failure) |
+| mooneye/acceptance/ppu/stat_lyc_onoff.gb | known fail | M8: LY=LYC flag behaviour across LCD off/on and line starts. 0x42 registers (test reported failure) |
 | mooneye/acceptance/ppu/vblank_stat_intr-GS.gb | PASS | Fibonacci registers |
 
 #### M3 — OAM DMA (Mooneye)
@@ -136,14 +136,32 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 | mooneye/acceptance/oam_dma_start.gb | PASS | Fibonacci registers |
 | mooneye/acceptance/oam_dma_timing.gb | PASS | Fibonacci registers |
 
+#### M3 — PPU (acid2)
+
+| Test | Result | Notes |
+|---|---|---|
+| dmg-acid2 (DMG) | PASS | matches the reference |
+
 ### Games
 
-0 pass, 0 fail, 0 known fail, 0 skipped, 0 without a ROM.
+2 pass, 0 fail, 0 known fail, 0 skipped, 0 without a ROM.
+
+#### M3 — DMG games
+
+| Test | Result | Notes |
+|---|---|---|
+| Tetris (World) (Rev 1) | PASS | A-TYPE level 0, pieces moved, rotated and dropped |
+| Super Mario Land (World) (Rev 1) | PASS | 1-1: running right, jumping |
 <!-- olive-test:end -->
 
 ## Known failures and their causes
 
-None yet.
+- **Mooneye ppu: hblank_ly_scx_timing-GS, lcdon_timing-GS, lcdon_write_timing-GS,
+  stat_lyc_onoff, intr_2_mode0_timing_sprites.** These are PPU line-start timing. On hardware,
+  LY increments about 4 dots before mode 2 starts, and STAT reads mode 0 with the LY=LYC flag
+  clear in that window. After LCD-on, line 0 goes from mode 0 straight to mode 3. Olive
+  changes LY, mode 2 and the flag on the same dot. The evidence and the variants tried are in
+  PROGRESS.md; this is scheduled for M8.
 
 ## Deliberate divergences
 

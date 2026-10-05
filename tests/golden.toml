@@ -386,7 +386,7 @@ milestone = "M2 — Interrupts, EI/DI/HALT (Mooneye)"
 path = "mooneye/acceptance/ppu/hblank_ly_scx_timing-GS.gb"
 check = "mooneye"
 milestone = "M3 — PPU (Mooneye)"
-known_fail = "M3: PPU timing (scanline renderer; FIFO pending)"
+known_fail = "M8: one M-cycle short from the mode-0 STAT IRQ to LY (see PROGRESS.md, PPU line-start timing)"
 
 [[rom]]
 path = "mooneye/acceptance/ppu/intr_1_2_timing-GS.gb"
@@ -407,7 +407,7 @@ milestone = "M3 — PPU (Mooneye)"
 path = "mooneye/acceptance/ppu/intr_2_mode0_timing_sprites.gb"
 check = "mooneye"
 milestone = "M3 — PPU (Mooneye)"
-known_fail = "M3: PPU timing (scanline renderer; FIFO pending)"
+known_fail = "M8: object-fetch penalty off by a cycle in some X/SCX combinations"
 
 [[rom]]
 path = "mooneye/acceptance/ppu/intr_2_mode3_timing.gb"
@@ -423,13 +423,13 @@ milestone = "M3 — PPU (Mooneye)"
 path = "mooneye/acceptance/ppu/lcdon_timing-GS.gb"
 check = "mooneye"
 milestone = "M3 — PPU (Mooneye)"
-known_fail = "M3: PPU timing (scanline renderer; FIFO pending)"
+known_fail = "M8: line-0 and line-start timing after LCD on (LY increments 4 dots before mode 2; see PROGRESS.md)"
 
 [[rom]]
 path = "mooneye/acceptance/ppu/lcdon_write_timing-GS.gb"
 check = "mooneye"
 milestone = "M3 — PPU (Mooneye)"
-known_fail = "M3: PPU timing (scanline renderer; FIFO pending)"
+known_fail = "M8: same cause as lcdon_timing-GS"
 
 [[rom]]
 path = "mooneye/acceptance/ppu/stat_irq_blocking.gb"
@@ -440,7 +440,7 @@ milestone = "M3 — PPU (Mooneye)"
 path = "mooneye/acceptance/ppu/stat_lyc_onoff.gb"
 check = "mooneye"
 milestone = "M3 — PPU (Mooneye)"
-known_fail = "M3: PPU timing (scanline renderer; FIFO pending)"
+known_fail = "M8: LY=LYC flag behaviour across LCD off/on and line starts"
 
 [[rom]]
 path = "mooneye/acceptance/ppu/vblank_stat_intr-GS.gb"
@@ -476,3 +476,13 @@ milestone = "M3 — OAM DMA (Mooneye)"
 path = "mooneye/acceptance/oam_dma_timing.gb"
 check = "mooneye"
 milestone = "M3 — OAM DMA (Mooneye)"
+
+# --- acid2 -----------------------------------------------------------------------------------
+
+[[rom]]
+path = "acid2/dmg-acid2.gb"
+check = "image"
+image = "acid2/dmg-src/img/reference-dmg.png"
+frames = 60
+milestone = "M3 — PPU (acid2)"
+name = "dmg-acid2 (DMG)"
