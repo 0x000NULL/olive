@@ -90,7 +90,7 @@ impl Bus {
             iflag: 0xE1,
             timer: Timer::default(),
             ppu: Ppu::new(model == Model::Cgb, cgb),
-            apu: Apu::default(),
+            apu: Apu::new(model == Model::Cgb),
             serial: Serial::default(),
             joypad: Joypad::default(),
             dma: OamDma::default(),
@@ -305,6 +305,8 @@ impl Bus {
             0xFF72 | 0xFF73 if self.cgb_hw() => self.scratch[(addr - 0xFF72) as usize],
             0xFF74 if cgb => self.scratch[2],
             0xFF75 if self.cgb_hw() => 0x8F | self.scratch[3],
+            0xFF76 if self.cgb_hw() => self.apu.pcm12(),
+            0xFF77 if self.cgb_hw() => self.apu.pcm34(),
             _ => 0xFF,
         }
     }

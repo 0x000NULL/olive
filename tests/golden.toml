@@ -486,3 +486,189 @@ image = "acid2/dmg-src/img/reference-dmg.png"
 frames = 60
 milestone = "M3 — PPU (acid2)"
 name = "dmg-acid2 (DMG)"
+
+# --- Sound (blargg) ----------------------------------------------------------------------
+
+[[rom]]
+path = "gb-test-roms/dmg_sound/dmg_sound.gb"
+check = "blargg-mem"
+model = "dmg"
+frames = 4000
+milestone = "M5 — APU"
+name = "blargg dmg_sound (all 12, DMG)"
+
+[[rom]]
+path = "gb-test-roms/dmg_sound/rom_singles/01-registers.gb"
+check = "blargg-mem"
+model = "dmg"
+frames = 1500
+milestone = "M5 — APU"
+
+[[rom]]
+path = "gb-test-roms/dmg_sound/rom_singles/02-len ctr.gb"
+check = "blargg-mem"
+model = "dmg"
+frames = 1500
+milestone = "M5 — APU"
+
+[[rom]]
+path = "gb-test-roms/dmg_sound/rom_singles/03-trigger.gb"
+check = "blargg-mem"
+model = "dmg"
+frames = 1500
+milestone = "M5 — APU"
+
+[[rom]]
+path = "gb-test-roms/dmg_sound/rom_singles/04-sweep.gb"
+check = "blargg-mem"
+model = "dmg"
+frames = 1500
+milestone = "M5 — APU"
+
+[[rom]]
+path = "gb-test-roms/dmg_sound/rom_singles/05-sweep details.gb"
+check = "blargg-mem"
+model = "dmg"
+frames = 1500
+milestone = "M5 — APU"
+
+[[rom]]
+path = "gb-test-roms/dmg_sound/rom_singles/06-overflow on trigger.gb"
+check = "blargg-mem"
+model = "dmg"
+frames = 1500
+milestone = "M5 — APU"
+
+[[rom]]
+path = "gb-test-roms/dmg_sound/rom_singles/07-len sweep period sync.gb"
+check = "blargg-mem"
+model = "dmg"
+frames = 1500
+milestone = "M5 — APU"
+
+[[rom]]
+path = "gb-test-roms/dmg_sound/rom_singles/08-len ctr during power.gb"
+check = "blargg-mem"
+model = "dmg"
+frames = 1500
+milestone = "M5 — APU"
+
+[[rom]]
+path = "gb-test-roms/dmg_sound/rom_singles/09-wave read while on.gb"
+check = "blargg-mem"
+model = "dmg"
+frames = 1500
+milestone = "M5 — APU"
+
+[[rom]]
+path = "gb-test-roms/dmg_sound/rom_singles/10-wave trigger while on.gb"
+check = "blargg-mem"
+model = "dmg"
+frames = 1500
+milestone = "M5 — APU"
+
+[[rom]]
+path = "gb-test-roms/dmg_sound/rom_singles/11-regs after power.gb"
+check = "blargg-mem"
+model = "dmg"
+frames = 1500
+milestone = "M5 — APU"
+
+[[rom]]
+path = "gb-test-roms/dmg_sound/rom_singles/12-wave write while on.gb"
+check = "blargg-mem"
+model = "dmg"
+frames = 1500
+milestone = "M5 — APU"
+
+[[rom]]
+path = "gb-test-roms/cgb_sound/cgb_sound.gb"
+check = "blargg-mem"
+model = "cgb"
+frames = 4000
+milestone = "M7 — CGB"
+name = "blargg cgb_sound (all 12, CGB)"
+
+[[rom]]
+path = "gb-test-roms/cgb_sound/rom_singles/01-registers.gb"
+check = "blargg-mem"
+model = "cgb"
+frames = 1500
+milestone = "M7 — CGB"
+
+[[rom]]
+path = "gb-test-roms/cgb_sound/rom_singles/02-len ctr.gb"
+check = "blargg-mem"
+model = "cgb"
+frames = 1500
+milestone = "M7 — CGB"
+
+[[rom]]
+path = "gb-test-roms/cgb_sound/rom_singles/03-trigger.gb"
+check = "blargg-mem"
+model = "cgb"
+frames = 1500
+milestone = "M7 — CGB"
+
+[[rom]]
+path = "gb-test-roms/cgb_sound/rom_singles/04-sweep.gb"
+check = "blargg-mem"
+model = "cgb"
+frames = 1500
+milestone = "M7 — CGB"
+
+[[rom]]
+path = "gb-test-roms/cgb_sound/rom_singles/05-sweep details.gb"
+check = "blargg-mem"
+model = "cgb"
+frames = 1500
+milestone = "M7 — CGB"
+
+[[rom]]
+path = "gb-test-roms/cgb_sound/rom_singles/06-overflow on trigger.gb"
+check = "blargg-mem"
+model = "cgb"
+frames = 1500
+milestone = "M7 — CGB"
+
+[[rom]]
+path = "gb-test-roms/cgb_sound/rom_singles/07-len sweep period sync.gb"
+check = "blargg-mem"
+model = "cgb"
+frames = 1500
+milestone = "M7 — CGB"
+
+[[rom]]
+path = "gb-test-roms/cgb_sound/rom_singles/08-len ctr during power.gb"
+check = "blargg-mem"
+model = "cgb"
+frames = 1500
+milestone = "M7 — CGB"
+
+[[rom]]
+path = "gb-test-roms/cgb_sound/rom_singles/09-wave read while on.gb"
+check = "blargg-mem"
+model = "cgb"
+frames = 1500
+milestone = "M7 — CGB"
+
+[[rom]]
+path = "gb-test-roms/cgb_sound/rom_singles/10-wave trigger while on.gb"
+check = "blargg-mem"
+model = "cgb"
+frames = 1500
+milestone = "M7 — CGB"
+
+[[rom]]
+path = "gb-test-roms/cgb_sound/rom_singles/11-regs after power.gb"
+check = "blargg-mem"
+model = "cgb"
+frames = 1500
+milestone = "M7 — CGB"
+
+[[rom]]
+path = "gb-test-roms/cgb_sound/rom_singles/12-wave.gb"
+check = "blargg-mem"
+model = "cgb"
+frames = 1500
+milestone = "M7 — CGB"

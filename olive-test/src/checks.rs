@@ -120,6 +120,19 @@ pub fn resolve_path(p: &str, base: Option<&Path>) -> Result<PathBuf> {
 /// Run up to `frames` frames applying `script`, then evaluate `check`. Blargg and Mooneye
 /// ROMs stop as soon as they report.
 pub fn run_and_check(gb: &mut Gb, frames: u32, script: &InputScript, check: Check, expect: Option<&str>, image: Option<&[u8]>) -> Result<RunOutcome> {
+    run_and_check_capture(gb, frames, script, check, expect, image, None)
+}
+
+/// `run_and_check`, appending every audio sample to `capture` when given.
+pub fn run_and_check_capture(
+    gb: &mut Gb,
+    frames: u32,
+    script: &InputScript,
+    check: Check,
+    expect: Option<&str>,
+    image: Option<&[u8]>,
+    mut capture: Option<&mut Vec<[i16; 2]>>,
+) -> Result<RunOutcome> {
     let mut ran = 0;
     let mut verdict: Option<CheckResult> = None;
     let mut audio = Vec::new();
@@ -130,6 +143,9 @@ pub fn run_and_check(gb: &mut Gb, frames: u32, script: &InputScript, check: Chec
         gb.run_frame();
         audio.clear();
         gb.drain_audio(&mut audio);
+        if let Some(c) = capture.as_deref_mut() {
+            c.extend_from_slice(&audio);
+        }
         ran = f + 1;
         verdict = match check {
             Check::Mooneye => mooneye_verdict(gb),

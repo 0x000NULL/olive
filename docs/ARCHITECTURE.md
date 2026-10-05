@@ -103,6 +103,30 @@ The design contract. Change it when the design changes, in the same commit.
     land.
   - **OAM scan:** at the end of mode 2, up to 10 objects in OAM order.
 
+## Sound (`apu/`)
+
+- **Channels** (`channels.rs`). The structure follows Strawberry's PSG, retimed to the 4.194304
+  MHz dot clock. Frequency timers in dots: square `(2048-f)*4`, wave `(2048-f)*2`, noise
+  `divisor << shift`.
+  - Square: the trigger keeps the timer's low 2 bits.
+  - Wave: the first sample comes 6 dots after a trigger.
+  - Noise: an XNOR LFSR, 15 or 7 bits; shifts 14 and 15 stop it.
+- **Frame sequencer:** the DIV-APU event clocks it. Length on even steps, sweep on 2 and 6,
+  envelope on 7.
+- **Edge cases modelled:**
+  - the extra length clock when length is enabled before a non-length step
+  - the sweep negate quirk and its overflow checks
+  - DAC-off disabling the channel
+  - DMG power-off keeping the length counters, which stay writable
+  - wave RAM seen through the playing channel: on a DMG only in the same M-cycle as its read
+  - the DMG wave-trigger corruption
+- **Output.**
+  - Each DAC maps 0-15 to an analog level (0 when off). NR51 pans and NR50 scales.
+  - The hardware's high-pass filter: a capacitor with Pan Docs' charge factor (DMG 0.999958,
+    CGB 0.998943 per clock).
+  - A box filter down to 48 kHz stereo i16, exactly 48000 samples per emulated second.
+  - The front end paces itself on the audio clock (±2%) rather than dropping samples.
+
 ## Cartridges (`cart/`)
 
 - **Mappers:** ROM only, MBC1 (and MBC1M multicart, detected by a second logo at 0x40104), MBC2,

@@ -9,7 +9,7 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 
 ### Test ROMs
 
-77 pass, 0 fail, 5 known fail, 9 skipped, 0 without a ROM.
+103 pass, 0 fail, 5 known fail, 9 skipped, 0 without a ROM.
 
 #### M1 — CPU
 
@@ -141,6 +141,42 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 | Test | Result | Notes |
 |---|---|---|
 | dmg-acid2 (DMG) | PASS | matches the reference |
+
+#### M5 — APU
+
+| Test | Result | Notes |
+|---|---|---|
+| blargg dmg_sound (all 12, DMG) | PASS | dmg_sound 01:ok 02:ok 03:ok 04:ok 05:ok 06:ok 07:ok 08:ok 09:ok 10:ok 11:ok 12:ok Passed |
+| gb-test-roms/dmg_sound/rom_singles/01-registers.gb | PASS | 01-registers Passed |
+| gb-test-roms/dmg_sound/rom_singles/02-len ctr.gb | PASS | 02-len ctr 0 1 2 3 Passed |
+| gb-test-roms/dmg_sound/rom_singles/03-trigger.gb | PASS | 03-trigger 0 1 2 3 Passed |
+| gb-test-roms/dmg_sound/rom_singles/04-sweep.gb | PASS | 04-sweep Passed |
+| gb-test-roms/dmg_sound/rom_singles/05-sweep details.gb | PASS | 05-sweep details Passed |
+| gb-test-roms/dmg_sound/rom_singles/06-overflow on trigger.gb | PASS | 06-overflow on trigger 0555 0666 071C 0787 07C1 07E0 07F0 0556 0667 071D 0788 07C2 07E1 07F1 Passed |
+| gb-test-roms/dmg_sound/rom_singles/07-len sweep period sync.gb | PASS | 07-len sweep period sync Passed |
+| gb-test-roms/dmg_sound/rom_singles/08-len ctr during power.gb | PASS | 08-len ctr during power 33 44 11 22 Passed |
+| gb-test-roms/dmg_sound/rom_singles/09-wave read while on.gb | PASS | 09-wave read while on FF FF 00 FF 11 FF 11 FF 22 FF 22 FF 33 FF 33 FF 44 FF 44 FF 55 FF 55 FF 66 FF 66 FF 77 FF 77 FF 88 FF 88 FF 99 FF 99 FF AA FF AA FF BB … |
+| gb-test-roms/dmg_sound/rom_singles/10-wave trigger while on.gb | PASS | 10-wave trigger while on 00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF 00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF 00 11 22 33 44 55 66 77 88 99 AA BB … |
+| gb-test-roms/dmg_sound/rom_singles/11-regs after power.gb | PASS | 11-regs after power Passed |
+| gb-test-roms/dmg_sound/rom_singles/12-wave write while on.gb | PASS | 12-wave write while on 00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF 00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF F7 11 22 33 44 55 66 77 88 99 AA BB CC… |
+
+#### M7 — CGB
+
+| Test | Result | Notes |
+|---|---|---|
+| blargg cgb_sound (all 12, CGB) | PASS | cgb_sound 01:ok 02:ok 03:ok 04:ok 05:ok 06:ok 07:ok 08:ok 09:ok 10:ok 11:ok 12:ok Passed |
+| gb-test-roms/cgb_sound/rom_singles/01-registers.gb | PASS | 01-registers Passed |
+| gb-test-roms/cgb_sound/rom_singles/02-len ctr.gb | PASS | 02-len ctr 0 1 2 3 Passed |
+| gb-test-roms/cgb_sound/rom_singles/03-trigger.gb | PASS | 03-trigger 0 1 2 3 Passed |
+| gb-test-roms/cgb_sound/rom_singles/04-sweep.gb | PASS | 04-sweep Passed |
+| gb-test-roms/cgb_sound/rom_singles/05-sweep details.gb | PASS | 05-sweep details Passed |
+| gb-test-roms/cgb_sound/rom_singles/06-overflow on trigger.gb | PASS | 06-overflow on trigger 0555 0666 071C 0787 07C1 07E0 07F0 0556 0667 071D 0788 07C2 07E1 07F1 Passed |
+| gb-test-roms/cgb_sound/rom_singles/07-len sweep period sync.gb | PASS | 07-len sweep period sync Passed |
+| gb-test-roms/cgb_sound/rom_singles/08-len ctr during power.gb | PASS | 08-len ctr during power 40 00 40 40 Passed |
+| gb-test-roms/cgb_sound/rom_singles/09-wave read while on.gb | PASS | 09-wave read while on 00 00 00 00 11 11 11 11 22 22 22 22 33 33 33 33 44 44 44 44 55 55 55 55 66 66 66 66 77 77 77 77 88 88 88 88 99 99 99 99 AA AA AA AA BB … |
+| gb-test-roms/cgb_sound/rom_singles/10-wave trigger while on.gb | PASS | 10-wave trigger while on 00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF 00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF 00 11 22 33 44 55 66 77 88 99 AA BB … |
+| gb-test-roms/cgb_sound/rom_singles/11-regs after power.gb | PASS | 11-regs after power Passed |
+| gb-test-roms/cgb_sound/rom_singles/12-wave.gb | PASS | 12-wave Passed |
 
 ### Games
 

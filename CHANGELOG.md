@@ -24,3 +24,6 @@
   - 48 kHz audio in a 200 ms ring.
   - GBCS save states, and battery RAM with the MBC3 clock footer.
   - NULL- and panic-safe. Builds for `aarch64-apple-ios` and `aarch64-apple-ios-sim`.
+- M5 (core): the APU. blargg dmg_sound and cgb_sound pass (all 12 each). The four channels,
+  frame sequencer, power and wave-RAM rules, and the high-pass-filtered 48 kHz output are in.
+  Pokémon Red and Link's Awakening produce their music at the exact sample rate, unclipped.

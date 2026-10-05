@@ -7,7 +7,7 @@
 
 use anyhow::Result;
 use clap::{Parser, Subcommand};
-use olive_test::checks::{run_and_check, Base};
+use olive_test::checks::Base;
 use olive_test::compat;
 use olive_test::golden::{Check, GoldenFile};
 use olive_test::input_script::InputScript;
@@ -44,6 +44,9 @@ enum Cmd {
         /// Input script (TOML `steps`, see input_script.rs).
         #[arg(long)]
         input: Option<PathBuf>,
+        /// Write the audio of the run as a 48 kHz stereo WAV.
+        #[arg(long)]
+        wav: Option<PathBuf>,
     },
     /// Run a manifest and print (optionally write) the table.
     Suite {
@@ -74,7 +77,7 @@ fn main() -> ExitCode {
 fn run() -> Result<bool> {
     let cli = Cli::parse();
     match cli.cmd {
-        Cmd::Run { rom, frames, check, model, image, png, trace, input } => {
+        Cmd::Run { rom, frames, check, model, image, png, trace, input, wav } => {
             let model = model.as_deref().map(olive_test::parse_model).transpose()?;
             let mut gb = olive_test::build_gb(&rom, model)?;
             if let Some(t) = &trace {
@@ -83,7 +86,12 @@ fn run() -> Result<bool> {
             }
             let image = image.map(|p| olive_test::read_png_rgb(&p)).transpose()?;
             let script = input.map(|p| InputScript::load(&p)).transpose()?.unwrap_or_default();
-            let out = run_and_check(&mut gb, frames, &script, check, None, image.as_deref())?;
+            let mut audio = Vec::new();
+            let capture = wav.as_ref().map(|_| &mut audio);
+            let out = olive_test::checks::run_and_check_capture(&mut gb, frames, &script, check, None, image.as_deref(), capture)?;
+            if let Some(p) = &wav {
+                olive_test::write_wav(p, &audio, olive_core::apu::SAMPLE_RATE)?;
+            }
             gb.trace = None;
             if let Some(p) = &png {
                 olive_test::write_png(p, &gb)?;
