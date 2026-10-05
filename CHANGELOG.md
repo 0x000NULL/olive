@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Tilt cartridges (MBC7) tilt with the D-pad, easing in and out.
+- A compatibility entry for every game in the test library, each played by script, including
+  the dual-mode carts in Game Boy mode.
+
 ## v0.2.0 — 2026-10-05
 
 Accuracy and more cartridges.
