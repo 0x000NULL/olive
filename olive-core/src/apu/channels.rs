@@ -217,22 +217,26 @@ pub struct Square {
     pub sweep: Option<Sweep>,
     timer: u32,
     pos: u8,
+    /// The first duty step since the trigger has happened (until then the output is 0).
+    started: bool,
 }
 
 impl Square {
     pub fn new(sweep: bool) -> Square {
-        Square { on: false, duty: 0, freq: 0, length: Length::new(64), env: Envelope::default(), sweep: sweep.then(Sweep::default), timer: 8192, pos: 0 }
+        Square { on: false, duty: 0, freq: 0, length: Length::new(64), env: Envelope::default(), sweep: sweep.then(Sweep::default), timer: 2048, pos: 0, started: false }
     }
 
+    /// The period in 1 MHz ticks (the square channels' clock).
     fn period(&self) -> u32 {
-        (2048 - self.freq as u32) * 4
+        2048 - self.freq as u32
     }
 
     pub fn trigger(&mut self) {
         self.on = self.env.dac_on();
-        // The first duty step comes one period plus 2 APU ticks (8 dots) after the trigger
+        // The first duty step comes one period plus 2 ticks after the trigger
         // (SameSuite apu/channel_2_delay).
-        self.timer = self.period() + 8;
+        self.timer = self.period() + 2;
+        self.started = false;
         self.env.trigger();
         if let Some(s) = self.sweep.as_mut()
             && !s.trigger(self.freq)
@@ -241,22 +245,26 @@ impl Square {
         }
     }
 
-    pub fn step(&mut self, mut dots: u32) {
+    /// Advance `ticks` 1 MHz ticks. The square channels count on a fixed 1 MHz grid (every 4 dots
+    /// of the master clock), so a trigger part-way through a tick waits for the next edge
+    /// (SameSuite apu/channel_2_align, in double speed).
+    pub fn step(&mut self, mut ticks: u32) {
         // A channel that is not running holds its duty position (SameSuite apu/channel_2_delay).
         if !self.on {
             return;
         }
-        while dots >= self.timer {
-            dots -= self.timer;
+        while ticks >= self.timer {
+            ticks -= self.timer;
             self.timer = self.period();
             self.pos = (self.pos + 1) & 7;
+            self.started = true;
         }
-        self.timer -= dots;
+        self.timer -= ticks;
     }
 
     /// Digital output 0-15.
     pub fn output(&self) -> u8 {
-        if self.on && DUTY[self.duty as usize] >> (7 - self.pos) & 1 != 0 { self.env.volume } else { 0 }
+        if self.on && self.started && DUTY[self.duty as usize] >> (7 - self.pos) & 1 != 0 { self.env.volume } else { 0 }
     }
 
     pub fn clock_sweep(&mut self) {

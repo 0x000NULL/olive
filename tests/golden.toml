@@ -985,28 +985,27 @@ path = "samesuite/apu/channel_1/channel_1_extra_length_clocking-cgb0B.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+skip = "targets CGB CPU revisions 0 and B; Olive is a CGB-E"
 
 [[rom]]
 path = "samesuite/apu/channel_1/channel_1_freq_change.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
 
 [[rom]]
 path = "samesuite/apu/channel_1/channel_1_freq_change_timing-A.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+skip = "targets the GBA (AGB); Olive is a CGB-E"
 
 [[rom]]
 path = "samesuite/apu/channel_1/channel_1_freq_change_timing-cgb0BC.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+skip = "targets CGB CPU revisions 0, B and C; Olive is a CGB-E"
 
 [[rom]]
 path = "samesuite/apu/channel_1/channel_1_freq_change_timing-cgbDE.gb"
@@ -1130,14 +1129,13 @@ path = "samesuite/apu/channel_2/channel_2_extra_length_clocking-cgb0B.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+skip = "targets CGB CPU revisions 0 and B; Olive is a CGB-E"
 
 [[rom]]
 path = "samesuite/apu/channel_2/channel_2_freq_change.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
 
 [[rom]]
 path = "samesuite/apu/channel_2/channel_2_nrx2_glitch.gb"
@@ -1210,14 +1208,14 @@ path = "samesuite/apu/channel_3/channel_3_extra_length_clocking-cgb0.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+skip = "targets CGB CPU revision 0; Olive is a CGB-E"
 
 [[rom]]
 path = "samesuite/apu/channel_3/channel_3_extra_length_clocking-cgbB.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+skip = "targets CGB CPU revision B; Olive is a CGB-E"
 
 [[rom]]
 path = "samesuite/apu/channel_3/channel_3_first_sample.gb"
@@ -1317,7 +1315,7 @@ path = "samesuite/apu/channel_4/channel_4_extra_length_clocking-cgb0B.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+skip = "targets CGB CPU revisions 0 and B; Olive is a CGB-E"
 
 [[rom]]
 path = "samesuite/apu/channel_4/channel_4_freq_change.gb"

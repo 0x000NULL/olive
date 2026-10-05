@@ -34,6 +34,8 @@ pub struct Apu {
     pub nr51: u8,
     /// The frame-sequencer step processed next (0-7).
     fs_step: u8,
+    /// Dots since the last 1 MHz edge (0-3).
+    phase: u32,
     // Output: box filter and high-pass filter state.
     acc: u64,
     sum: [f32; 2],
@@ -64,6 +66,7 @@ impl Apu {
             nr50: 0,
             nr51: 0,
             fs_step: 0,
+            phase: 0,
             acc: 0,
             sum: [0.0; 2],
             weight: 0,
@@ -327,9 +330,13 @@ impl Apu {
 
     /// Advance `dots` at 4.194304 MHz.
     pub fn advance(&mut self, dots: u32) {
+        // 1 MHz edges of the master clock crossed by these dots.
+        let phase = self.phase + dots;
+        let ticks = phase / 4;
+        self.phase = phase % 4;
         if self.on {
-            self.ch1.step(dots);
-            self.ch2.step(dots);
+            self.ch1.step(ticks);
+            self.ch2.step(ticks);
             self.ch3.step(dots);
             self.ch4.step(dots);
         } else {

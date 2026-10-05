@@ -9,7 +9,7 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 
 ### Test ROMs
 
-176 pass, 0 fail, 46 known fail, 14 skipped, 0 without a ROM.
+178 pass, 0 fail, 37 known fail, 21 skipped, 0 without a ROM.
 
 #### M1 — CPU
 
@@ -243,10 +243,10 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 | samesuite/apu/channel_1/channel_1_delay.gb | PASS | Fibonacci registers |
 | samesuite/apu/channel_1/channel_1_duty.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_1/channel_1_duty_delay.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_1/channel_1_extra_length_clocking-cgb0B.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_1/channel_1_freq_change.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_1/channel_1_freq_change_timing-A.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_1/channel_1_freq_change_timing-cgb0BC.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_extra_length_clocking-cgb0B.gb | skipped | targets CGB CPU revisions 0 and B; Olive is a CGB-E |
+| samesuite/apu/channel_1/channel_1_freq_change.gb | PASS | Fibonacci registers |
+| samesuite/apu/channel_1/channel_1_freq_change_timing-A.gb | skipped | targets the GBA (AGB); Olive is a CGB-E |
+| samesuite/apu/channel_1/channel_1_freq_change_timing-cgb0BC.gb | skipped | targets CGB CPU revisions 0, B and C; Olive is a CGB-E |
 | samesuite/apu/channel_1/channel_1_freq_change_timing-cgbDE.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_1/channel_1_nrx2_glitch.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_1/channel_1_nrx2_speed_change.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
@@ -264,8 +264,8 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 | samesuite/apu/channel_2/channel_2_delay.gb | PASS | Fibonacci registers |
 | samesuite/apu/channel_2/channel_2_duty.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_2/channel_2_duty_delay.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_2/channel_2_extra_length_clocking-cgb0B.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_2/channel_2_freq_change.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_extra_length_clocking-cgb0B.gb | skipped | targets CGB CPU revisions 0 and B; Olive is a CGB-E |
+| samesuite/apu/channel_2/channel_2_freq_change.gb | PASS | Fibonacci registers |
 | samesuite/apu/channel_2/channel_2_nrx2_glitch.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_2/channel_2_nrx2_speed_change.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_2/channel_2_restart.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
@@ -276,8 +276,8 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 | samesuite/apu/channel_2/channel_2_volume_div.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_3/channel_3_and_glitch.gb | PASS | Fibonacci registers |
 | samesuite/apu/channel_3/channel_3_delay.gb | PASS | Fibonacci registers |
-| samesuite/apu/channel_3/channel_3_extra_length_clocking-cgb0.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_3/channel_3_extra_length_clocking-cgbB.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_3/channel_3_extra_length_clocking-cgb0.gb | skipped | targets CGB CPU revision 0; Olive is a CGB-E |
+| samesuite/apu/channel_3/channel_3_extra_length_clocking-cgbB.gb | skipped | targets CGB CPU revision B; Olive is a CGB-E |
 | samesuite/apu/channel_3/channel_3_first_sample.gb | PASS | Fibonacci registers |
 | samesuite/apu/channel_3/channel_3_freq_change_delay.gb | PASS | Fibonacci registers |
 | samesuite/apu/channel_3/channel_3_restart_delay.gb | PASS | Fibonacci registers |
@@ -293,7 +293,7 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 | samesuite/apu/channel_4/channel_4_align.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_4/channel_4_delay.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_4/channel_4_equivalent_frequencies.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_4/channel_4_extra_length_clocking-cgb0B.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_4/channel_4_extra_length_clocking-cgb0B.gb | skipped | targets CGB CPU revisions 0 and B; Olive is a CGB-E |
 | samesuite/apu/channel_4/channel_4_freq_change.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_4/channel_4_frequency_alignment.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_4/channel_4_lfsr.gb | PASS | Fibonacci registers |
