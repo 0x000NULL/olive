@@ -2,14 +2,35 @@
 
 use clap::Parser;
 use std::path::PathBuf;
+use std::time::Duration;
 
 /// The product name: window title, settings header, docs.
 pub const APP_NAME: &str = "Olive";
+
+/// Screen dimensions.
+pub const SCREEN_W: usize = olive_core::SCREEN_W;
+pub const SCREEN_H: usize = olive_core::SCREEN_H;
+pub const SCREEN: crate::ui::Screen = crate::ui::Screen { w: SCREEN_W as u32, h: SCREEN_H as u32 };
 
 /// Emulated frame rate: 4194304 / 70224 (about 59.7275 Hz).
 pub fn fps() -> f64 {
     olive_core::FPS_NUM as f64 / olive_core::FPS_DEN as f64
 }
+
+/// One emulated frame of wall time.
+pub fn frame_period() -> Duration {
+    Duration::from_secs_f64(1.0 / fps())
+}
+
+/// Audio ring buffer capacity (0.25 s); audio-clocked pacing keeps it near 0.05 s.
+pub const AUDIO_BUFFERING: crate::audio::Buffering = crate::audio::Buffering { ring_secs: 0.25, target_secs: 0.05 };
+/// Maximum relative speed adjustment applied by audio-clocked pacing (+-2%).
+pub const AUDIO_PACE_MAX_ADJUST: f64 = 0.02;
+
+/// Title bar refresh interval.
+pub const TITLE_REFRESH: Duration = Duration::from_millis(500);
+/// Minimum interval between window presents while fast-forwarding.
+pub const FAST_FORWARD_PRESENT: Duration = Duration::from_millis(16);
 
 #[derive(Parser, Debug, Clone)]
 #[command(name = "olive", about = "Olive, a Game Boy and Game Boy Color emulator", version)]
@@ -76,7 +97,6 @@ pub struct Cli {
 impl Cli {
     /// The command-line ROM picks up where the last session quit: not when it starts from a
     /// slot, nor with `--no-resume`.
-    #[cfg_attr(not(test), allow(dead_code))] // the windowed player (M4) reads it
     pub fn offers_resume(&self) -> bool {
         self.slot.is_none() && !self.no_resume
     }
@@ -89,6 +109,7 @@ mod tests {
     #[test]
     fn fps_is_59_7275() {
         assert!((fps() - 59.7275).abs() < 1e-3, "{}", fps());
+        assert!((frame_period().as_secs_f64() - 1.0 / fps()).abs() < 1e-9);
     }
 
     #[test]

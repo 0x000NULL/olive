@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="212" viewBox="0 0 200 212">
+  <!-- Save states: the grease-pencil selection ring for a 160x144 frame. fruit-basket's
+       pencil-ring.svg (drawn for 240x160) scaled by 2/3 across and 9/10 down, so the stroke stays
+       3.5. Centre it on the selected frame (its centre sits at about (100,106)); it overshoots
+       the frame and stays open at the top right. Paper spot colour. -->
+  <path d="M100 12.6 C 157.3 9, 194.7 45, 192 106.2 C 189.3 169.2, 142.7 203.4, 92 199.8 C 41.3 196.2, 6.7 162, 8 104.4 C 9.3 52.2, 46.7 16.2, 108 14.4 C 126.7 14.4, 142.7 19.8, 152 27"
+        fill="none" stroke="#C8322A" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

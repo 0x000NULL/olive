@@ -1,6 +1,40 @@
-//! Olive: Fruit Basket No. 9, a Game Boy and Game Boy Color emulator.
+//! Olive: Fruit Basket No. 9, a Game Boy and Game Boy Color emulator. The desktop player for
+//! olive-core: minifb window, cpal audio, gilrs gamepads, and the GUI of the Fruit Basket
+//! emulators (library, the game window with its pause and palette panels, save states,
+//! settings) on the shared `fruit-basket` crates.
+//!
+//! Layout: `app` (screens and the game session), `ui` (basket-ui: window-resolution rendering),
+//! `window` (minifb, input snapshot, full screen), `input` (the button mask), `glue` (olive-core
+//! behind the generic traits), `pixels` (the four-shade palettes and the BGR555 table),
+//! `debug_ui` (hotkeys, register dump, screenshots, title bar), `config` (CLI + constants).
+//!
+//! `--headless --frames N [--dump-screen out.png] [--serial-log out.txt] rom.gb` runs without a
+//! window through the same harness code as `olive-test` (exit code 0 pass, 1 fail, 2 error);
+//! `--bench N` measures the core's speed.
+//!
+//! Default keys: Z=A X=B RShift=Select Enter=Start arrows=D-pad; Esc pause; F5 save state; F7
+//! load state; Tab fast forward (2×, on and off); P next palette; F11 full screen; F2 save
+//! states; F4 reset; F6 write .sav; N frame step (paused); Backspace (held) rewind; F10 dump
+//! registers; F12 screenshot. Gamepad: South=A East=B Start Select D-pad (the left stick is a
+//! D-pad too). Keys and pad buttons are rebindable in Settings.
 
+mod app;
+mod brand;
 mod config;
+mod debug_ui;
+mod glue;
+mod input;
+mod overlay;
+mod pixels;
+mod render_tests;
+mod rewind;
+mod screens;
+mod settings;
+mod window;
+
+// the generic half of the frontend (fruit-basket), under the module names Crabapple uses
+use basket_app::{audio, icon, library, pacing, prefs, saves, slots};
+use basket_ui as ui;
 
 use anyhow::{anyhow, Result};
 use clap::Parser;
@@ -18,7 +52,7 @@ fn main() -> ExitCode {
     } else if cli.bench.is_some() {
         bench(&cli)
     } else {
-        run(&cli)
+        run(&cli).map(|_| true)
     };
     match r {
         Ok(true) => ExitCode::from(0),
@@ -92,6 +126,45 @@ fn bench(cli: &Cli) -> Result<bool> {
     Ok(true)
 }
 
-fn run(_cli: &Cli) -> Result<bool> {
-    Err(anyhow!("{} has no window yet (M4); use --headless", config::APP_NAME))
+/// The windowed player.
+fn run(cli: &Cli) -> Result<()> {
+    let mut app = app::App::new(cli)?;
+    let (w, h) = app.initial_window_size();
+    let title = match &app.session {
+        Some(s) => s.title(),
+        None => config::APP_NAME.to_string(),
+    };
+    if app.session.is_none() {
+        println!("library: {} folder(s)", app.library.folders().len());
+    }
+    let mut video = if cli.fullscreen { window::Video::new_fullscreen(&title, w, h)? } else { window::Video::new(&title, w, h)? };
+    video.set_brand_icon(app::App::cache_dir().as_deref());
+    let (vw, vh) = video.size();
+    println!("window: {vw}x{vh}{}", if cli.fullscreen { " (fullscreen)" } else { "" });
+    let mut pads = basket_app::pads::Gamepads::new(app.settings.ports());
+
+    while video.is_open() && !app.quit {
+        let polls = pads.poll_ports(&[&app.padmap]);
+        let input = video.gather_input(&app.keymap, &polls, Instant::now());
+        app.update(&input, &video)?;
+        if app.quit {
+            break;
+        }
+        if app.fullscreen_request {
+            app.fullscreen_request = false;
+            let on = !video.is_fullscreen();
+            if let Err(e) = video.set_fullscreen(on) {
+                eprintln!("full screen: {e:#}");
+            }
+        }
+        if app.settings_dirty {
+            app.apply_settings();
+            pads.set_ports(app.settings.ports());
+        }
+        app.render(&mut video)?;
+        app.pace();
+    }
+    let size = video.windowed_size();
+    app.shutdown(size);
+    Ok(())
 }

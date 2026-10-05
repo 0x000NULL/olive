@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="436" height="336" viewBox="0 0 436 336" fill="none" stroke="#1A1A1A" stroke-width="1.5">
+  <!-- Library, right column: the handheld. Layering, back to front: the inserted cartridge
+       (drawn by the app at x=143 y=0, 150x84, label strip from y=21; the body hides it below
+       y=56), then this drawing, then the game picture at x=138 y=80, 160x144, 1x, with a 1.5px
+       ink outline. Keycaps are placed by the app: "Z" beside the A button at (352,261) in spot,
+       "X" below it at (352,289). The A button's ring is the screen's selection mark. Same line
+       style as Crabapple's television (tv-library.svg there). -->
+  <rect x="96" y="56" width="244" height="278" rx="14" fill="#F4EFE3"/>
+  <rect x="112" y="68" width="212" height="172" rx="8" fill="#E7E0CF"/>
+  <circle cx="125" cy="118" r="3"/>
+  <path d="M144 264h12v12h12v12h-12v12h-12v-12h-12v-12h12z"/>
+  <circle cx="262" cy="290" r="11"/>
+  <circle cx="294" cy="272" r="11" stroke="#C8322A" stroke-width="3"/>
+  <rect x="190" y="314" width="20" height="7" rx="3"/>
+  <rect x="220" y="314" width="20" height="7" rx="3"/>
+  <g stroke-width="1">
+    <path d="M296 330 L314 312"/><path d="M306 330 L324 312"/><path d="M316 330 L332 314"/>
+  </g>
+</svg>

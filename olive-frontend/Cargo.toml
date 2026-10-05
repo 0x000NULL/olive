@@ -1,6 +1,6 @@
 [package]
 name = "olive-frontend"
-description = "Olive, a Game Boy and Game Boy Color emulator"
+description = "Olive, a Game Boy and Game Boy Color emulator: library, window, audio, input (pure Rust: minifb + cpal + gilrs, on the fruit-basket crates)."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -12,7 +12,27 @@ name = "olive"
 path = "src/main.rs"
 
 [dependencies]
+basket-app = { git = "https://github.com/0x000NULL/fruit-basket", tag = "v0.4.0" }
+basket-ui = { git = "https://github.com/0x000NULL/fruit-basket", tag = "v0.4.0" }
 olive-core = { path = "../olive-core", features = ["savestate"] }
 olive-test = { path = "../olive-test" }
 anyhow = "1"
+chrono = "0.4"
 clap = { version = "4", features = ["derive"] }
+minifb = "0.29"
+gilrs = "0.11"
+tiny-skia = "0.12"
+dirs = "7"
+toml = "1"
+serde = { version = "1", features = ["derive"] }
+png = "0.18"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_UI_WindowsAndMessaging"] }
+
+[dev-dependencies]
+basket-ui = { git = "https://github.com/0x000NULL/fruit-basket", tag = "v0.4.0", features = ["testing"] }
+zip = { version = "8", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[build-dependencies]
+basket-build = { git = "https://github.com/0x000NULL/fruit-basket", tag = "v0.4.0" }

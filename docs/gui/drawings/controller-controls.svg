@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="504" height="280" viewBox="0 0 504 280" fill="none" stroke="#1A1A1A" stroke-width="1.5">
+  <!-- Settings > Controls: the handheld's face. Leader lines end at x=126 (left callouts,
+       right-aligned keycaps end there) and x=378 (right callouts start there). Callout rows, top
+       y of each 22px keycap row: Control Pad 124 (label) / 146 (keys), B 40, A 100, START 184,
+       SELECT 222. Red dots mark the button each leader points at. -->
+  <rect x="172" y="4" width="160" height="272" rx="10" fill="#F4EFE3"/>
+  <rect x="184" y="16" width="136" height="108" rx="4" fill="#E7E0CF"/>
+  <path d="M201 153h10v10h10v10h-10v10h-10v-10h-10v-10h10z"/>
+  <circle cx="276" cy="176" r="9"/>
+  <circle cx="302" cy="160" r="9"/>
+  <rect x="228" y="214" width="16" height="6" rx="3"/>
+  <rect x="252" y="214" width="16" height="6" rx="3"/>
+  <g stroke-width="1">
+    <path d="M196 168 L126 155"/>
+    <path d="M272 168 L378 52"/><path d="M306 152 L378 112"/>
+    <path d="M262 220 L378 196"/><path d="M236 220 L378 234"/>
+  </g>
+  <g fill="#C8322A" stroke="none">
+    <circle cx="196" cy="168" r="2.6"/><circle cx="272" cy="168" r="2.6"/><circle cx="306" cy="152" r="2.6"/>
+    <circle cx="262" cy="220" r="2.6"/><circle cx="236" cy="220" r="2.6"/>
+  </g>
+</svg>
