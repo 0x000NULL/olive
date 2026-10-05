@@ -1019,14 +1019,14 @@ path = "samesuite/apu/channel_1/channel_1_nrx2_glitch.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "NRx2 write while playing ("zombie mode") is not modelled; CGB-E behaviour per SameSuite"
+known_fail = "NRx2 write while playing (zombie mode) is not modelled; CGB-E behaviour per SameSuite"
 
 [[rom]]
 path = "samesuite/apu/channel_1/channel_1_nrx2_speed_change.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "NRx2 write while playing ("zombie mode") is not modelled; CGB-E behaviour per SameSuite"
+known_fail = "NRx2 write while playing (zombie mode) is not modelled; CGB-E behaviour per SameSuite"
 
 [[rom]]
 path = "samesuite/apu/channel_1/channel_1_restart.gb"
@@ -1040,7 +1040,7 @@ path = "samesuite/apu/channel_1/channel_1_restart_nrx2_glitch.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "NRx2 write while playing ("zombie mode") is not modelled; CGB-E behaviour per SameSuite"
+known_fail = "NRx2 write while playing (zombie mode) is not modelled; CGB-E behaviour per SameSuite"
 
 [[rom]]
 path = "samesuite/apu/channel_1/channel_1_stop_div.gb"
@@ -1142,14 +1142,14 @@ path = "samesuite/apu/channel_2/channel_2_nrx2_glitch.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "NRx2 write while playing ("zombie mode") is not modelled; CGB-E behaviour per SameSuite"
+known_fail = "NRx2 write while playing (zombie mode) is not modelled; CGB-E behaviour per SameSuite"
 
 [[rom]]
 path = "samesuite/apu/channel_2/channel_2_nrx2_speed_change.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "NRx2 write while playing ("zombie mode") is not modelled; CGB-E behaviour per SameSuite"
+known_fail = "NRx2 write while playing (zombie mode) is not modelled; CGB-E behaviour per SameSuite"
 
 [[rom]]
 path = "samesuite/apu/channel_2/channel_2_restart.gb"
@@ -1163,7 +1163,7 @@ path = "samesuite/apu/channel_2/channel_2_restart_nrx2_glitch.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "NRx2 write while playing ("zombie mode") is not modelled; CGB-E behaviour per SameSuite"
+known_fail = "NRx2 write while playing (zombie mode) is not modelled; CGB-E behaviour per SameSuite"
 
 [[rom]]
 path = "samesuite/apu/channel_2/channel_2_stop_div.gb"

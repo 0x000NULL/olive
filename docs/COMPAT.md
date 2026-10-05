@@ -238,42 +238,42 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 
 | Test | Result | Notes |
 |---|---|---|
-| samesuite/apu/channel_1/channel_1_align.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_1/channel_1_align_cpu.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_align.gb | known fail | double-speed 1 MHz grid: square/noise steps land on the 4-dot grid with a phase Olive does not match yet. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_align_cpu.gb | known fail | double-speed 1 MHz grid: square/noise steps land on the 4-dot grid with a phase Olive does not match yet. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_1/channel_1_delay.gb | PASS | Fibonacci registers |
-| samesuite/apu/channel_1/channel_1_duty.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_1/channel_1_duty_delay.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_duty.gb | known fail | duty changes while playing take effect one sample off. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_duty_delay.gb | known fail | duty changes while playing take effect one sample off. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_1/channel_1_extra_length_clocking-cgb0B.gb | skipped | targets CGB CPU revisions 0 and B; Olive is a CGB-E |
 | samesuite/apu/channel_1/channel_1_freq_change.gb | PASS | Fibonacci registers |
 | samesuite/apu/channel_1/channel_1_freq_change_timing-A.gb | skipped | targets the GBA (AGB); Olive is a CGB-E |
 | samesuite/apu/channel_1/channel_1_freq_change_timing-cgb0BC.gb | skipped | targets CGB CPU revisions 0, B and C; Olive is a CGB-E |
-| samesuite/apu/channel_1/channel_1_freq_change_timing-cgbDE.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_1/channel_1_nrx2_glitch.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_1/channel_1_nrx2_speed_change.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_1/channel_1_restart.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_1/channel_1_restart_nrx2_glitch.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_1/channel_1_stop_div.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_freq_change_timing-cgbDE.gb | known fail | frequency changes take effect one sample late (CGB-D/E timing). 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_nrx2_glitch.gb | known fail | NRx2 write while playing (zombie mode) is not modelled; CGB-E behaviour per SameSuite. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_nrx2_speed_change.gb | known fail | NRx2 write while playing (zombie mode) is not modelled; CGB-E behaviour per SameSuite. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_restart.gb | known fail | retrigger while playing: the first-sample delay after a restart differs from a fresh trigger. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_restart_nrx2_glitch.gb | known fail | NRx2 write while playing (zombie mode) is not modelled; CGB-E behaviour per SameSuite. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_stop_div.gb | known fail | channel stop through the DIV-APU length clock lands one sample off. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_1/channel_1_stop_restart.gb | PASS | Fibonacci registers |
-| samesuite/apu/channel_1/channel_1_sweep.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_1/channel_1_sweep_restart.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_1/channel_1_sweep_restart_2.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_1/channel_1_volume.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_1/channel_1_volume_div.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_2/channel_2_align.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_2/channel_2_align_cpu.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_sweep.gb | known fail | sweep clock timing relative to a trigger; sweep_restart_2 also fails on CGB-D and SameBoy per SameSuite. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_sweep_restart.gb | known fail | retrigger while playing: the first-sample delay after a restart differs from a fresh trigger. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_sweep_restart_2.gb | known fail | sweep clock timing relative to a trigger; sweep_restart_2 also fails on CGB-D and SameBoy per SameSuite. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_volume.gb | known fail | channel 1 volume/envelope interplay with the sweep unit after a trigger. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_1/channel_1_volume_div.gb | known fail | channel 1 volume/envelope interplay with the sweep unit after a trigger. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_align.gb | known fail | double-speed 1 MHz grid: square/noise steps land on the 4-dot grid with a phase Olive does not match yet. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_align_cpu.gb | known fail | double-speed 1 MHz grid: square/noise steps land on the 4-dot grid with a phase Olive does not match yet. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_2/channel_2_delay.gb | PASS | Fibonacci registers |
-| samesuite/apu/channel_2/channel_2_duty.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_2/channel_2_duty_delay.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_duty.gb | known fail | duty changes while playing take effect one sample off. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_duty_delay.gb | known fail | duty changes while playing take effect one sample off. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_2/channel_2_extra_length_clocking-cgb0B.gb | skipped | targets CGB CPU revisions 0 and B; Olive is a CGB-E |
 | samesuite/apu/channel_2/channel_2_freq_change.gb | PASS | Fibonacci registers |
-| samesuite/apu/channel_2/channel_2_nrx2_glitch.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_2/channel_2_nrx2_speed_change.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_2/channel_2_restart.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_2/channel_2_restart_nrx2_glitch.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_2/channel_2_stop_div.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_nrx2_glitch.gb | known fail | NRx2 write while playing (zombie mode) is not modelled; CGB-E behaviour per SameSuite. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_nrx2_speed_change.gb | known fail | NRx2 write while playing (zombie mode) is not modelled; CGB-E behaviour per SameSuite. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_restart.gb | known fail | retrigger while playing: the first-sample delay after a restart differs from a fresh trigger. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_restart_nrx2_glitch.gb | known fail | NRx2 write while playing (zombie mode) is not modelled; CGB-E behaviour per SameSuite. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_stop_div.gb | known fail | channel stop through the DIV-APU length clock lands one sample off. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_2/channel_2_stop_restart.gb | PASS | Fibonacci registers |
 | samesuite/apu/channel_2/channel_2_volume.gb | PASS | Fibonacci registers |
-| samesuite/apu/channel_2/channel_2_volume_div.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_2/channel_2_volume_div.gb | known fail | envelope clock around a DIV write (DIV-APU edge) lands one step off. 0x42 registers (test reported failure) |
 | samesuite/apu/channel_3/channel_3_and_glitch.gb | PASS | Fibonacci registers |
 | samesuite/apu/channel_3/channel_3_delay.gb | PASS | Fibonacci registers |
 | samesuite/apu/channel_3/channel_3_extra_length_clocking-cgb0.gb | skipped | targets CGB CPU revision 0; Olive is a CGB-E |
@@ -290,22 +290,22 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 | samesuite/apu/channel_3/channel_3_wave_ram_dac_on_rw.gb | PASS | Fibonacci registers |
 | samesuite/apu/channel_3/channel_3_wave_ram_locked_write.gb | PASS | Fibonacci registers |
 | samesuite/apu/channel_3/channel_3_wave_ram_sync.gb | PASS | Fibonacci registers |
-| samesuite/apu/channel_4/channel_4_align.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_4/channel_4_delay.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_4/channel_4_equivalent_frequencies.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_4/channel_4_align.gb | known fail | noise frequency timer: SameSuite times the LFSR from two counters (divisor and a shift prescaler) that Olive models as one; delays and alignment are off by 1… |
+| samesuite/apu/channel_4/channel_4_delay.gb | known fail | noise frequency timer: SameSuite times the LFSR from two counters (divisor and a shift prescaler) that Olive models as one; delays and alignment are off by 1… |
+| samesuite/apu/channel_4/channel_4_equivalent_frequencies.gb | known fail | noise frequency timer: SameSuite times the LFSR from two counters (divisor and a shift prescaler) that Olive models as one; delays and alignment are off by 1… |
 | samesuite/apu/channel_4/channel_4_extra_length_clocking-cgb0B.gb | skipped | targets CGB CPU revisions 0 and B; Olive is a CGB-E |
-| samesuite/apu/channel_4/channel_4_freq_change.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_4/channel_4_frequency_alignment.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_4/channel_4_freq_change.gb | known fail | noise frequency timer: SameSuite times the LFSR from two counters (divisor and a shift prescaler) that Olive models as one; delays and alignment are off by 1… |
+| samesuite/apu/channel_4/channel_4_frequency_alignment.gb | known fail | noise frequency timer: SameSuite times the LFSR from two counters (divisor and a shift prescaler) that Olive models as one; delays and alignment are off by 1… |
 | samesuite/apu/channel_4/channel_4_lfsr.gb | PASS | Fibonacci registers |
 | samesuite/apu/channel_4/channel_4_lfsr15.gb | PASS | Fibonacci registers |
 | samesuite/apu/channel_4/channel_4_lfsr_15_7.gb | PASS | Fibonacci registers |
-| samesuite/apu/channel_4/channel_4_lfsr_7_15.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_4/channel_4_lfsr_restart.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
-| samesuite/apu/channel_4/channel_4_lfsr_restart_fast.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/channel_4/channel_4_lfsr_7_15.gb | known fail | noise frequency timer: SameSuite times the LFSR from two counters (divisor and a shift prescaler) that Olive models as one; delays and alignment are off by 1… |
+| samesuite/apu/channel_4/channel_4_lfsr_restart.gb | known fail | noise frequency timer: SameSuite times the LFSR from two counters (divisor and a shift prescaler) that Olive models as one; delays and alignment are off by 1… |
+| samesuite/apu/channel_4/channel_4_lfsr_restart_fast.gb | known fail | noise frequency timer: SameSuite times the LFSR from two counters (divisor and a shift prescaler) that Olive models as one; delays and alignment are off by 1… |
 | samesuite/apu/channel_4/channel_4_volume_div.gb | PASS | Fibonacci registers |
 | samesuite/apu/div_trigger_volume_10.gb | PASS | Fibonacci registers |
 | samesuite/apu/div_write_trigger.gb | PASS | Fibonacci registers |
-| samesuite/apu/div_write_trigger_10.gb | known fail | M8: SameSuite accuracy pass. 0x42 registers (test reported failure) |
+| samesuite/apu/div_write_trigger_10.gb | known fail | DIV write at the frame-sequencer edge right after power-on. 0x42 registers (test reported failure) |
 | samesuite/apu/div_write_trigger_volume.gb | PASS | Fibonacci registers |
 | samesuite/apu/div_write_trigger_volume_10.gb | PASS | Fibonacci registers |
 
