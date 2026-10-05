@@ -1,6 +1,20 @@
 # Changelog
 
-## Unreleased
+## v0.1.0 — 2026-10-05
+
+The first release: a Game Boy and Game Boy Color emulator, with no boot ROM needed.
+
+- Plays Game Boy and Game Boy Color games (`.gb`, `.gbc`, or a `.zip` holding one), with battery
+  saves and the MBC3 cartridge clock, which follows the computer's clock.
+- Four shades for Game Boy games: Pea soup, Pocket, Backlight and Paper. Pick them for one game
+  or for all. Color games keep their own colours.
+- A library with All, Game Boy and Color tabs. Save states, with picking up where you quit, fast
+  forward, rewind, gamepads, and full screen.
+- Passes the Blargg CPU, timing and sound suites, Mooneye's CPU, timer, interrupt and mapper
+  tests, dmg-acid2 and cgb-acid2, and rtc3test. `docs/COMPAT.md` lists every result.
+- Launcher flags: `--slot N`, `--no-resume`, `--fullscreen`, `--exit-on-quit`.
+
+## Development history (M0-M7)
 
 - M0: the workspace (`olive-core`, `olive-test`, `olive-frontend`, `olive-ffi`), ROM loading
   (`.gb`/`.gbc`/`.zip`), header parsing, mapper selection (ROM only, MBC1/MBC1M, MBC2, MBC3 +
