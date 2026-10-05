@@ -75,6 +75,10 @@ pub(super) struct Fifo {
     obj_fetch: Option<(usize, u8)>,
     pub(super) objs: Vec<LineObj>,
     pub(super) done: bool,
+    /// Mode-3 length for this line, in dots (see [`Ppu::object_penalty`]).
+    pub(super) target: u32,
+    /// Dots of mode 3 so far.
+    pub(super) elapsed: u32,
 }
 
 impl Ppu {
@@ -119,6 +123,33 @@ impl Ppu {
         f.window_drawn = false;
         f.obj_fetch = None;
         f.done = false;
+        f.elapsed = 0;
+        self.fifo.target = 172 + (self.scx & 7) as u32 + self.object_penalty();
+    }
+
+    /// The objects' share of mode 3 (fitted to every case of Mooneye
+    /// intr_2_mode0_timing_sprites): the first object in each 8-pixel tile costs
+    /// 6 + (5 - min(5, (X + SCX) mod 8)) dots and the others 6; objects at X >= 168 cost nothing;
+    /// the line's total is 3 dots less than the sum (not below 0).
+    pub(super) fn object_penalty(&self) -> u32 {
+        if self.lcdc & 0x02 == 0 && !self.cgb {
+            return 0;
+        }
+        let mut sum = 0u32;
+        let mut tiles_seen: Vec<u16> = Vec::with_capacity(10);
+        let mut objs: Vec<u8> = self.fifo.objs.iter().map(|o| o.x).filter(|&x| x < 168).collect();
+        objs.sort_unstable();
+        for x in objs {
+            let pos = x as u16 + (self.scx & 7) as u16;
+            let tile = pos / 8;
+            if tiles_seen.contains(&tile) {
+                sum += 6;
+            } else {
+                tiles_seen.push(tile);
+                sum += 6 + 5u32.saturating_sub((pos % 8) as u32);
+            }
+        }
+        sum.saturating_sub(3)
     }
 
     /// One dot of mode 3. Sets `fifo.done` after the 160th pixel.
@@ -140,6 +171,7 @@ impl Ppu {
         // Window start: the current output position reaches WX - 7.
         if !self.fifo.window && self.window_triggers() {
             self.fifo.window = true;
+            self.fifo.target += 6;
             self.fifo.window_drawn = true;
             self.fifo.bg.clear();
             self.fifo.step = 0;

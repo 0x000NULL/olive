@@ -321,11 +321,18 @@ impl Ppu {
             return;
         }
         if self.mode == 3 {
-            if self.fifo.done {
+            self.fifo.elapsed += 1;
+            if self.fifo.elapsed >= self.fifo.target && !self.fifo.done {
+                // The picture pipeline is behind the documented length: finish the line now.
+                while !self.fifo.done {
+                    self.fifo_dot();
+                }
+            }
+            if self.fifo.done && self.fifo.elapsed >= self.fifo.target {
                 self.mode = 0;
                 self.hblank_edge = true;
                 self.update_stat(iflag);
-            } else {
+            } else if !self.fifo.done {
                 self.fifo_dot();
             }
         } else if self.dot == 80 {

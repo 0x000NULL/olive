@@ -9,7 +9,7 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 
 ### Test ROMs
 
-169 pass, 0 fail, 53 known fail, 14 skipped, 0 without a ROM.
+170 pass, 0 fail, 52 known fail, 14 skipped, 0 without a ROM.
 
 #### M1 — CPU
 
@@ -116,7 +116,7 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 | mooneye/acceptance/ppu/intr_1_2_timing-GS.gb | PASS | Fibonacci registers |
 | mooneye/acceptance/ppu/intr_2_0_timing.gb | PASS | Fibonacci registers |
 | mooneye/acceptance/ppu/intr_2_mode0_timing.gb | PASS | Fibonacci registers |
-| mooneye/acceptance/ppu/intr_2_mode0_timing_sprites.gb | known fail | M8: object-fetch penalty off by a cycle in some X/SCX combinations. 0x42 registers (test reported failure) |
+| mooneye/acceptance/ppu/intr_2_mode0_timing_sprites.gb | PASS | Fibonacci registers |
 | mooneye/acceptance/ppu/intr_2_mode3_timing.gb | PASS | Fibonacci registers |
 | mooneye/acceptance/ppu/intr_2_oam_ok_timing.gb | PASS | Fibonacci registers |
 | mooneye/acceptance/ppu/lcdon_timing-GS.gb | PASS | Fibonacci registers |

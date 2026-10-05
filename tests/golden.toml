@@ -406,7 +406,6 @@ milestone = "M3 — PPU (Mooneye)"
 path = "mooneye/acceptance/ppu/intr_2_mode0_timing_sprites.gb"
 check = "mooneye"
 milestone = "M3 — PPU (Mooneye)"
-known_fail = "M8: object-fetch penalty off by a cycle in some X/SCX combinations"
 
 [[rom]]
 path = "mooneye/acceptance/ppu/intr_2_mode3_timing.gb"
