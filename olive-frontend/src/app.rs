@@ -48,6 +48,13 @@ pub const REWIND_EVERY: u64 = 2;
 
 /// The title a ROM file gives the game: the library's display name of its file name, else the
 /// file stem.
+/// A slot error or `broken` reason that means "written by another state version": basket-app
+/// words it "state format N, this build reads M", olive-core "save state version N; this build
+/// reads version M".
+fn old_version(why: &str) -> bool {
+    why.contains("state format") || why.contains("save state version")
+}
+
 pub fn game_title(rom: &Path) -> String {
     let file = rom.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     match crate::library::names::from_file_name(&file) {
@@ -359,6 +366,13 @@ impl Session {
             }
             Err(e) => {
                 eprintln!("error: slot {slot}: {e}; starting from a fresh boot");
+                // Not blocking: the game boots fresh and says why in the status line.
+                let why = match &e {
+                    slots::SlotError::Missing => format!("Slot {slot} is empty"),
+                    _ if old_version(&e.to_string()) => format!("Slot {slot} is from an older version of Olive; started fresh"),
+                    _ => format!("Couldn't load slot {slot}; started fresh"),
+                };
+                self.show_toast(why);
                 false
             }
         }
@@ -391,7 +405,8 @@ impl Session {
         match GB_SLOTS.read_meta(&self.rom, crate::glue::RESUME_SLOT) {
             Ok(m) if m.broken.is_none() => Some(m.frame_full),
             Ok(m) => {
-                eprintln!("resume: {}", m.broken.unwrap_or_default());
+                let why = m.broken.unwrap_or_default();
+                eprintln!("resume: {why}");
                 None
             }
             Err(_) => None,
@@ -410,7 +425,20 @@ impl Session {
         if mode == ResumeMode::Off {
             return;
         }
-        let Some(picture) = self.resume_picture() else { return };
+        let Some(picture) = self.resume_picture() else {
+            // A resume point this build cannot load (an older state format, or damaged): the
+            // game starts fresh and says so, without asking or stopping.
+            if let Ok(m) = GB_SLOTS.read_meta(&self.rom, crate::glue::RESUME_SLOT)
+                && let Some(why) = m.broken
+            {
+                self.show_toast(if old_version(&why) {
+                    "Couldn't resume: the save state is from an older version of Olive"
+                } else {
+                    "Couldn't resume: the save state is damaged"
+                });
+            }
+            return;
+        };
         if mode == ResumeMode::Always {
             self.answer_resume(true);
         } else {
@@ -1344,6 +1372,53 @@ mod tests {
         let mut fresh = session(&rom);
         assert!(fresh.load_start_slot(4));
         assert_eq!(fresh.gb.frame_count(), frame, "booted from slot 4");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// What a launcher user updating from v0.1.0 has: slots written with the previous state
+    /// version. The resume point and `--slot N` must start fresh with a notice: no error, no
+    /// question, no exit.
+    #[test]
+    fn states_from_an_older_version_start_fresh_with_a_notice() {
+        let dir = temp("oldstates");
+        let rom = dir.join("Old (World).gb");
+        std::fs::write(&rom, test_rom(0x00, 0)).unwrap();
+        let old = crate::slots::SlotFormat { core_version: olive_core::STATE_VERSION - 1, ..crate::glue::GB_SLOTS };
+        let mut s = session(&rom);
+        for _ in 0..20 {
+            s.step();
+        }
+        let shades = s.shades;
+        old.save(&Machine::new(&mut s.gb, shades), &rom, crate::glue::RESUME_SLOT, 1).unwrap();
+        old.save(&Machine::new(&mut s.gb, shades), &rom, 3, 1).unwrap();
+        // The core state inside carries its own version too (GBCS + u32): make it the old one,
+        // as v0.1.0 wrote it.
+        for slot in [crate::glue::RESUME_SLOT, 3] {
+            let path = crate::slots::slot_path(&rom, slot);
+            let mut bytes = std::fs::read(&path).unwrap();
+            let at = bytes.windows(4).position(|w| w == b"GBCS").expect("core state in the slot");
+            bytes[at + 4..at + 8].copy_from_slice(&(olive_core::STATE_VERSION - 1).to_le_bytes());
+            std::fs::write(&path, bytes).unwrap();
+        }
+
+        for mode in [ResumeMode::Ask, ResumeMode::Always] {
+            let mut r = session(&rom);
+            r.offer_resume(mode);
+            assert!(r.resume_prompt.is_none() && !r.paused, "{mode:?}: no question, play starts");
+            assert_eq!(r.gb.frame_count(), 0, "{mode:?}: a fresh boot");
+            let toast = r.toast.as_ref().map(|t| t.0.clone()).unwrap_or_default();
+            assert!(toast.contains("older version"), "{mode:?}: {toast:?}");
+        }
+
+        let mut l = session(&rom);
+        assert!(!l.load_start_slot(3));
+        assert_eq!(l.gb.frame_count(), 0, "--slot 3 boots fresh");
+        let toast = l.toast.as_ref().map(|t| t.0.clone()).unwrap_or_default();
+        assert!(toast.contains("older version"), "{toast:?}");
+
+        let mut e = session(&rom);
+        assert!(!e.load_start_slot(5));
+        assert_eq!(e.toast.as_ref().map(|t| t.0.as_str()), Some("Slot 5 is empty"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
