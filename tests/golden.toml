@@ -921,7 +921,6 @@ check = "mooneye"
 model = "cgb"
 frames = 300
 milestone = "M7 — CGB (Mooneye misc)"
-known_fail = "M8: CGB PPU line-start timing (see PROGRESS.md)"
 
 [[rom]]
 path = "mooneye/misc/boot_div-cgb0.gb"

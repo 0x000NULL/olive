@@ -9,7 +9,7 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 
 ### Test ROMs
 
-170 pass, 0 fail, 52 known fail, 14 skipped, 0 without a ROM.
+171 pass, 0 fail, 51 known fail, 14 skipped, 0 without a ROM.
 
 #### M1 — CPU
 
@@ -229,7 +229,7 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 | mooneye/misc/boot_div-cgbABCDE.gb | PASS | Fibonacci registers |
 | mooneye/misc/boot_hwio-C.gb | PASS | Fibonacci registers |
 | mooneye/misc/bits/unused_hwio-C.gb | PASS | Fibonacci registers |
-| mooneye/misc/ppu/vblank_stat_intr-C.gb | known fail | M8: CGB PPU line-start timing (see PROGRESS.md). 0x42 registers (test reported failure) |
+| mooneye/misc/ppu/vblank_stat_intr-C.gb | PASS | Fibonacci registers |
 | mooneye/misc/boot_div-cgb0.gb | skipped | targets the CGB CPU rev 0; Olive is a later CGB |
 | mooneye/misc/boot_div-A.gb | skipped | targets the GBA (AGB) |
 | mooneye/misc/boot_regs-A.gb | skipped | targets the GBA (AGB) |

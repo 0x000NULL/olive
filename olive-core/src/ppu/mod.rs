@@ -295,8 +295,9 @@ impl Ppu {
                 *iflag |= 0x01;
                 self.frame += 1;
                 self.frame_done = true;
-                // The mode-2 STAT source also fires at the start of V-Blank.
-                if self.stat_sel & 0x20 != 0 && !self.stat_line {
+                // The mode-2 STAT source also fires at the start of V-Blank on a DMG; a CGB fires
+                // it 4 dots earlier, with LY (Mooneye vblank_stat_intr-GS / -C).
+                if !self.cgb_hw && self.stat_sel & 0x20 != 0 && !self.stat_line {
                     *iflag |= 0x02;
                 }
             } else if self.line < 144 {
@@ -310,6 +311,9 @@ impl Ppu {
         if self.dot == DOTS_PER_LINE - 4 && self.line < 153 {
             self.ly = self.line + 1;
             self.lyc_blank = true;
+            if self.cgb_hw && self.line == 143 && self.stat_sel & 0x20 != 0 && !self.stat_line {
+                *iflag |= 0x02;
+            }
             self.update_stat(iflag);
         }
         if self.line == 153 && self.dot == 4 {
