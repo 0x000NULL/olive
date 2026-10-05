@@ -27,3 +27,7 @@
 - M5 (core): the APU. blargg dmg_sound and cgb_sound pass (all 12 each). The four channels,
   frame sequencer, power and wave-RAM rules, and the high-pass-filtered 48 kHz output are in.
   Pokémon Red and Link's Awakening produce their music at the exact sample rate, unclipped.
+- M6: every Mooneye MBC1/MBC2/MBC5 test passes, rtc3test (basic, range, sub-second) passes, and
+  RTC registers read their unused bits as 0. Pokémon Red's save persists through a `.sav`.
+  Pokémon Crystal's save and clock survive a restart, and the clock follows the host's time
+  while the game is off.

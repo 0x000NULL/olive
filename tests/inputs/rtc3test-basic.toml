@@ -1,0 +1,2 @@
+# rtc3test v004: menu -> Basic tests.
+steps = [{ frame = 60, press = "A" }, { frame = 64, release = "A" }]

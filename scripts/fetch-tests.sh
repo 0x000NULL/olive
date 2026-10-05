@@ -9,6 +9,7 @@ cd "$dir"
 MOONEYE=mts-20260714-0944-31510e1
 DMG_ACID2=v1.0
 CGB_ACID2=v1.1
+RTC3TEST=v004
 
 clone() { [ -d "$2/.git" ] || git clone -q --depth 1 "$1" "$2"; }
 
@@ -26,4 +27,6 @@ mkdir -p acid2
 [ -f acid2/cgb-acid2.gbc ] || curl -sSfL -o acid2/cgb-acid2.gbc "https://github.com/mattcurrie/cgb-acid2/releases/download/$CGB_ACID2/cgb-acid2.gbc"
 clone https://github.com/mattcurrie/dmg-acid2.git acid2/dmg-src
 clone https://github.com/mattcurrie/cgb-acid2.git acid2/cgb-src
+mkdir -p rtc3test
+[ -f rtc3test/rtc3test.gb ] || curl -sSfL -o rtc3test/rtc3test.gb "https://github.com/aaaaaa123456789/rtc3test/releases/download/$RTC3TEST/rtc3test.gb"
 echo "done: OLIVE_TESTS_DIR=$(pwd)"

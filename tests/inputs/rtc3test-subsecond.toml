@@ -1,0 +1,6 @@
+# rtc3test v004: menu -> Sub-second writes.
+steps = [
+  { frame = 60, press = "DOWN" }, { frame = 64, release = "DOWN" },
+  { frame = 70, press = "DOWN" }, { frame = 74, release = "DOWN" },
+  { frame = 80, press = "A" }, { frame = 84, release = "A" },
+]

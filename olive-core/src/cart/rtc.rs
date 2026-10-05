@@ -46,15 +46,16 @@ impl Rtc {
         ]
     }
 
-    /// Read a latched register (selector 0x08-0x0C), with the unused bits read as 1.
+    /// Read a latched register (selector 0x08-0x0C). Unused bits read as 0 (rtc3test "Valid
+    /// bits").
     pub fn read(&self, sel: u8) -> u8 {
         let l = self.latched;
         match sel {
-            0x08 => l[0] | 0xC0,
-            0x09 => l[1] | 0xC0,
-            0x0A => l[2] | 0xE0,
+            0x08 => l[0] & 0x3F,
+            0x09 => l[1] & 0x3F,
+            0x0A => l[2] & 0x1F,
             0x0B => l[3],
-            _ => l[4] | 0x3E,
+            _ => l[4] & 0xC1,
         }
     }
 

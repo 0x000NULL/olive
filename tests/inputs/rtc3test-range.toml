@@ -1,0 +1,5 @@
+# rtc3test v004: menu -> Range tests.
+steps = [
+  { frame = 60, press = "DOWN" }, { frame = 64, release = "DOWN" },
+  { frame = 70, press = "A" }, { frame = 74, release = "A" },
+]

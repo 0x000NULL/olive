@@ -672,3 +672,203 @@ check = "blargg-mem"
 model = "cgb"
 frames = 1500
 milestone = "M7 — CGB"
+
+# --- M6: mappers (Mooneye emulator-only MBC1/2/5) and the MBC3 clock (rtc3test v004) ------
+
+[[rom]]
+path = "mooneye/emulator-only/mbc1/bits_bank1.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc1/bits_bank2.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc1/bits_mode.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc1/bits_ramg.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc1/multicart_rom_8Mb.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc1/ram_256kb.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc1/ram_64kb.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc1/rom_16Mb.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc1/rom_1Mb.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc1/rom_2Mb.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc1/rom_4Mb.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc1/rom_512kb.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc1/rom_8Mb.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc2/bits_ramg.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc2/bits_romb.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc2/bits_unused.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc2/ram.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc2/rom_1Mb.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc2/rom_2Mb.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc2/rom_512kb.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc5/rom_16Mb.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc5/rom_1Mb.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc5/rom_2Mb.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc5/rom_32Mb.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc5/rom_4Mb.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc5/rom_512kb.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc5/rom_64Mb.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "mooneye/emulator-only/mbc5/rom_8Mb.gb"
+check = "mooneye"
+frames = 900
+milestone = "M6 — Mappers (Mooneye)"
+
+[[rom]]
+path = "rtc3test/rtc3test.gb"
+check = "none"
+frames = 2400
+input_file = "tests/inputs/rtc3test-basic.toml"
+golden = "e87363c0cf4370f5"
+milestone = "M6 — MBC3 clock (rtc3test)"
+name = "rtc3test v004: Basic tests"
+note = "every line PASS; pinned after reviewing the screen"
+
+[[rom]]
+path = "rtc3test/rtc3test.gb"
+check = "none"
+frames = 2400
+input_file = "tests/inputs/rtc3test-range.toml"
+golden = "4d8ba45b57a86550"
+milestone = "M6 — MBC3 clock (rtc3test)"
+name = "rtc3test v004: Range tests"
+note = "every line PASS; pinned after reviewing the screen"
+
+[[rom]]
+path = "rtc3test/rtc3test.gb"
+check = "none"
+frames = 2400
+input_file = "tests/inputs/rtc3test-subsecond.toml"
+golden = "e38f6e41962b5a84"
+milestone = "M6 — MBC3 clock (rtc3test)"
+name = "rtc3test v004: Sub-second writes"
+note = "every line PASS; pinned after reviewing the screen"

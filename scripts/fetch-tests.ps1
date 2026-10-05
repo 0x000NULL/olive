@@ -8,6 +8,7 @@
   - dmg-acid2 / cgb-acid2     -> $OLIVE_TESTS_DIR/acid2          (release ROMs + sources with reference PNGs)
   - LIJI32/SameSuite          -> $OLIVE_TESTS_DIR/samesuite      (sources; built with rgbds by build-samesuite.ps1)
   - robert/gameboy-doctor     -> $OLIVE_TESTS_DIR/gameboy-doctor (cpu_instrs truth logs for trace diffs)
+  - rtc3test v004             -> $OLIVE_TESTS_DIR/rtc3test       (MBC3 clock tests)
 
 .PARAMETER TestsDir
   Defaults to $env:OLIVE_TESTS_DIR, else <repo>/tools/tests.
@@ -24,6 +25,7 @@ $TestsDir = (Resolve-Path $TestsDir).Path
 $Mooneye = 'mts-20260714-0944-31510e1'
 $DmgAcid2 = 'v1.0'
 $CgbAcid2 = 'v1.1'
+$Rtc3Test = 'v004'
 
 function Clone-OrPull($url, $dest) {
     if (Test-Path (Join-Path $dest '.git')) {
@@ -61,6 +63,10 @@ Fetch "https://github.com/mattcurrie/dmg-acid2/releases/download/$DmgAcid2/dmg-a
 Fetch "https://github.com/mattcurrie/cgb-acid2/releases/download/$CgbAcid2/cgb-acid2.gbc" (Join-Path $acid2 'cgb-acid2.gbc')
 Clone-OrPull 'https://github.com/mattcurrie/dmg-acid2.git' (Join-Path $acid2 'dmg-src')
 Clone-OrPull 'https://github.com/mattcurrie/cgb-acid2.git' (Join-Path $acid2 'cgb-src')
+
+$rtc = Join-Path $TestsDir 'rtc3test'
+New-Item -ItemType Directory -Force $rtc | Out-Null
+Fetch "https://github.com/aaaaaa123456789/rtc3test/releases/download/$Rtc3Test/rtc3test.gb" (Join-Path $rtc 'rtc3test.gb')
 
 Write-Host ""
 Write-Host "done. set:  `$env:OLIVE_TESTS_DIR = `"$TestsDir`""

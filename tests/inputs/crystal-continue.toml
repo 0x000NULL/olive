@@ -1,0 +1,15 @@
+# Generated from a plan by plan.py; edit the plan, not this file.
+steps = [
+  { frame = 400, press = "START" },
+  { frame = 404, release = "START" },
+  { frame = 600, press = "START" },
+  { frame = 604, release = "START" },
+  { frame = 800, press = "A" },
+  { frame = 804, release = "A" },
+  { frame = 900, press = "A" },
+  { frame = 904, release = "A" },
+  { frame = 1000, press = "A" },
+  { frame = 1004, release = "A" },
+  { frame = 1100, press = "A" },
+  { frame = 1104, release = "A" },
+]

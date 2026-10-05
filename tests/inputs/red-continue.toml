@@ -1,0 +1,7 @@
+# Pokemon Red: START skips the intro; once the title is ready, A opens the menu (CONTINUE first
+# when there is a save) and A takes the first entry (CONTINUE: the save summary).
+steps = [
+  { frame = 600, press = "START" }, { frame = 604, release = "START" },
+  { frame = 900, press = "A" }, { frame = 904, release = "A" },
+  { frame = 1000, press = "A" }, { frame = 1004, release = "A" },
+]

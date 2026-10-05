@@ -9,7 +9,7 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 
 ### Test ROMs
 
-103 pass, 0 fail, 5 known fail, 9 skipped, 0 without a ROM.
+134 pass, 0 fail, 5 known fail, 9 skipped, 0 without a ROM.
 
 #### M1 — CPU
 
@@ -177,6 +177,47 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 | gb-test-roms/cgb_sound/rom_singles/10-wave trigger while on.gb | PASS | 10-wave trigger while on 00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF 00 11 22 33 44 55 66 77 88 99 AA BB CC DD EE FF 00 11 22 33 44 55 66 77 88 99 AA BB … |
 | gb-test-roms/cgb_sound/rom_singles/11-regs after power.gb | PASS | 11-regs after power Passed |
 | gb-test-roms/cgb_sound/rom_singles/12-wave.gb | PASS | 12-wave Passed |
+
+#### M6 — Mappers (Mooneye)
+
+| Test | Result | Notes |
+|---|---|---|
+| mooneye/emulator-only/mbc1/bits_bank1.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc1/bits_bank2.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc1/bits_mode.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc1/bits_ramg.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc1/multicart_rom_8Mb.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc1/ram_256kb.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc1/ram_64kb.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc1/rom_16Mb.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc1/rom_1Mb.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc1/rom_2Mb.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc1/rom_4Mb.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc1/rom_512kb.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc1/rom_8Mb.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc2/bits_ramg.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc2/bits_romb.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc2/bits_unused.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc2/ram.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc2/rom_1Mb.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc2/rom_2Mb.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc2/rom_512kb.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc5/rom_16Mb.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc5/rom_1Mb.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc5/rom_2Mb.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc5/rom_32Mb.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc5/rom_4Mb.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc5/rom_512kb.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc5/rom_64Mb.gb | PASS | Fibonacci registers |
+| mooneye/emulator-only/mbc5/rom_8Mb.gb | PASS | Fibonacci registers |
+
+#### M6 — MBC3 clock (rtc3test)
+
+| Test | Result | Notes |
+|---|---|---|
+| rtc3test v004: Basic tests | PASS | every line PASS; pinned after reviewing the screen |
+| rtc3test v004: Range tests | PASS | every line PASS; pinned after reviewing the screen |
+| rtc3test v004: Sub-second writes | PASS | every line PASS; pinned after reviewing the screen |
 
 ### Games
 
