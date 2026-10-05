@@ -1,11 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- Tilt cartridges (MBC7) tilt with the D-pad, easing in and out.
-- A compatibility entry for every game in the test library, each played by script, including
-  the dual-mode carts in Game Boy mode.
-
 ## v0.2.0 — 2026-10-05
 
 Accuracy and more cartridges.
@@ -15,7 +9,9 @@ Accuracy and more cartridges.
 - Sound: more of SameSuite's sample-exact tests pass (square-channel timing, the DIV-APU skip).
 - `EI` followed by `HALT` with an interrupt waiting now behaves as on hardware.
 - New cartridge types: HuC1, MBC7 (tilt sensor and EEPROM saves) and the Pocket Camera (no
-  camera: captures come out blank).
+  camera: captures come out blank). Tilt games tilt with the D-pad, easing in and out.
+- Every game in the test library has a compatibility entry, played by script, including the
+  dual-mode carts in Game Boy mode.
 - Save states from v0.1.0 can't be loaded (the state format changed). A game that would have
   resumed from one starts fresh and says so; battery saves (`.sav`, including the cartridge
   clock) carry over unchanged.
