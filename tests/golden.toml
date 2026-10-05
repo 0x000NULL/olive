@@ -1,0 +1,5 @@
+# Test ROMs, relative to OLIVE_TESTS_DIR (scripts/fetch-tests.ps1). Schema: olive-test/src/golden.rs.
+# Every entry must pass `cargo test` unless it says `skip` or `known_fail` (COMPAT.md explains).
+
+[defaults]
+frames = 600

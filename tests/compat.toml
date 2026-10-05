@@ -1,0 +1,6 @@
+# Commercial titles, relative to OLIVE_ROMS (gb/ and gbc/ subfolders; never committed).
+# An entry whose ROM is absent is reported as "no ROM" and does not fail the suite.
+# A golden is pinned only after reviewing the `--png` of that frame.
+
+[defaults]
+frames = 600

@@ -1,0 +1,18 @@
+[package]
+name = "olive-frontend"
+description = "Olive, a Game Boy and Game Boy Color emulator"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "olive"
+path = "src/main.rs"
+
+[dependencies]
+olive-core = { path = "../olive-core", features = ["savestate"] }
+olive-test = { path = "../olive-test" }
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }

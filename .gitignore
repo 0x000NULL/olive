@@ -1,0 +1,17 @@
+/tools/
+/target/
+/traces/
+*.gb
+*.gbc
+*.sgb
+*.zip
+*.sav
+*.rtc
+*.state
+*.wav
+*.log
+*.png
+!docs/**/*.png
+!tests/**/*.png
+.env
+__pycache__/

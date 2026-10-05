@@ -1,0 +1,117 @@
+# Olive architecture
+
+The design contract. Change it when the design changes, in the same commit.
+
+## Crates
+
+| Crate | Role | Dependencies |
+|---|---|---|
+| `olive-core` | the emulator | none (feature `savestate`: serde + bincode 1.x) |
+| `olive-test` | harness library + `olive-test` CLI | core, clap, toml, png, zip, xxhash |
+| `olive-frontend` | the `olive` player (window from M4) and `--headless` | core, test, basket-* (M4) |
+| `olive-ffi` | C ABI for the iOS app (`fb_gb_*`) | core with `savestate` only |
+
+## Time
+
+- **The master clock counts dots** at 4.194304 MHz (`Bus::dots`).
+- **Time moves only inside the CPU's bus calls.** Every memory access, and every internal cycle
+  (`CpuBus::idle`), is one M-cycle. `Bus::tick` first advances the rest of the machine to the end
+  of that M-cycle, then the access happens.
+- **M-cycle length:** 4 dots at normal speed, 2 in CGB double speed.
+- **What runs at which rate:**
+  - The CPU-clock parts (timer, serial, OAM DMA) step once per M-cycle.
+  - The dot-clock parts (PPU, APU, cartridge RTC) advance by the M-cycle's dots.
+  - So in double speed the CPU, timer and DMA run twice as fast, and the PPU, APU and RTC don't.
+- **No per-frame batching.**
+  - Each component tracks its own next event: PPU mode edges inside the line, the TIMA reload
+    state, the remaining serial bits, the HDMA block on the H-Blank edge, the next audio sample.
+  - `Gb::run_frame` simply runs instructions until the PPU reports V-Blank.
+- **The APU frame sequencer** clocks on the falling edge of system-counter bit 12 (bit 13 in double
+  speed), the "DIV-APU" event. Writing DIV can clock it, as on hardware.
+
+## CPU (`cpu/`)
+
+- **Bus abstraction.** `Cpu::step` runs one instruction, one interrupt dispatch, or one M-cycle of
+  HALT/STOP, against `impl CpuBus`. Unit tests use a flat 64 KiB bus.
+- **Interrupt dispatch** takes 5 M-cycles: two idle, push PC high, push PC low, jump.
+  - The vector is chosen after the high byte is pushed.
+  - A push that writes IE can therefore cancel the dispatch, which then jumps to 0x0000.
+- **EI** sets IME after the following instruction (`ei_delay`).
+- **HALT bug:** HALT with IME=0 and an interrupt pending doesn't halt, and the next opcode byte is
+  read twice.
+- **Illegal opcodes** lock the CPU.
+- **`LD B,B`** sets a sticky flag: it's Mooneye's breakpoint.
+
+## Memory map (`bus.rs`)
+
+- **ROM and RAM banks:** the cartridge (`cart/`).
+- **VRAM and OAM:** in the PPU, gated by mode (VRAM is unreadable in mode 3, OAM in modes 2-3).
+- **WRAM:** 32 KiB, banked by SVBK in CGB mode.
+- **OAM DMA:** starts one M-cycle after the FF46 write and copies one byte per M-cycle. OAM reads
+  as FF while it runs.
+- **HDMA/GDMA:** in CGB mode. General DMA copies every block at once; H-Blank DMA copies one
+  16-byte block per mode-0 edge. The CPU stalls 8 M-cycles per block (16 in double speed).
+- **CGB-only registers:** with a DMG cartridge on a CGB (compatibility mode) they read FF and
+  ignore writes, except the ones the hardware keeps.
+
+## No boot ROM (`boot.rs`)
+
+- **DMG:**
+  - Registers AF=01B0 (01 80 with a zero header checksum), BC=0013, DE=00D8, HL=014D.
+  - The system counter starts at 0xABCC.
+  - The PPU is inside line 153 with LY already 0 (STAT reads 0x85).
+  - The I/O values are the documented post-boot values.
+  - The logo tiles and map are in VRAM, as the boot ROM leaves them.
+- **CGB:**
+  - Registers AF=1180, BC=0000, DE=FF56, HL=000D. KEY0 = 0x80.
+  - The BG palettes are white.
+- **DMG game on a CGB:**
+  - Registers AF=1180, with B = the title-byte sum for Nintendo-licensed carts.
+  - KEY0 = 0x04.
+  - The compatibility palettes come from the title-hash table (M7).
+
+## Picture
+
+- **Pixel format:** `Gb::framebuffer()` is 160x144 `u16`.
+  - On a DMG, each pixel is a shade 0-3 after BGP/OBP mapping. The front end owns the four
+    colours (the palette picker), as the iOS ABI's `fb_gb_set_dmg_palette` does.
+  - On a CGB, each pixel is a BGR555 colour.
+  - `Gb::color_output()` says which.
+- **Renderer.** The M0-M2 renderer draws a whole line when mode 3 starts and returns the mode-3
+  length (172 + SCX fine scroll + window + objects). M3 replaces it with a pixel FIFO for
+  mid-line effects.
+
+## Cartridges (`cart/`)
+
+- **Mappers:** ROM only, MBC1 (and MBC1M multicart, detected by a second logo at 0x40104), MBC2,
+  MBC3 with RTC, and MBC5 with rumble. MBC6/7, HuC1/3, MMM01 and the camera are refused as
+  unsupported until they're implemented.
+- **Battery save:** the external RAM, then for MBC3 clock carts the 48-byte footer VBA-M and BGB
+  use:
+  - current s m h dl dh
+  - latched s m h dl dh
+  - each of those as u32 LE, then the Unix time as u64 LE
+  - the 44-byte form is read too
+  - The same bytes are what the iOS ABI's `sram_read` returns.
+- **The clock** counts emulated time. `Gb::set_host_time(now)` adds the host time that passed
+  since the save was written ("the cartridge clock follows the device").
+
+## Save states (`state.rs`)
+
+- **Layout:** `GBCS`, version (u32), ROM CRC32 (u32), body CRC32 (u32), then bincode 1.x of
+  `{cpu, bus}`.
+- **Not saved:** the ROM, the frame buffer, pending audio and the serial log.
+- **Refused, not migrated:** another game, another version or a bad body CRC.
+- **Compatibility.** A version bump breaks iOS save states: plan it with the iOS app first.
+
+## Test harness
+
+- **Manifests:** `tests/golden.toml` (test ROMs, `OLIVE_TESTS_DIR`) and `tests/compat.toml`
+  (games, `OLIVE_ROMS`). `cargo test` (`olive-test/tests/roms.rs`) requires every entry to pass,
+  apart from `skip` / `known_fail`.
+- **Checks:** blargg serial ("Passed"/"Failed"), blargg memory ($A000 protocol), Mooneye (`LD B,B`
+  then Fibonacci registers), reference image (pixel-exact), frame hash.
+- **COMPAT table:** `olive-test suite --write-compat` regenerates it between the markers in
+  `docs/COMPAT.md`.
+- **Traces:** `--trace` writes Gameboy Doctor lines, with LY stubbed to 0x90 as its truth logs
+  assume.
