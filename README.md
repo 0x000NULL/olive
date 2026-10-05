@@ -9,8 +9,28 @@ Olive is a from-scratch, cycle-accurate Game Boy and Game Boy Color emulator in 
 Basket No. 9. It is built clean-room from Pan Docs and the public test ROMs, and it plays
 cartridge images only: no boot ROM is needed or used.
 
-Olive is still growing. `PROGRESS.md` gives the current milestone and state, and
-`docs/COMPAT.md` lists every test ROM and title with its result.
+Where it stands:
+- **CPU and timing.**
+  - The Blargg CPU and timing suites pass.
+  - The per-instruction trace matches Gameboy Doctor's reference logs.
+  - Mooneye's CPU, timer, interrupt, OAM DMA and post-boot tests pass.
+- **Graphics.**
+  - A pixel-FIFO renderer matches dmg-acid2 and cgb-acid2 exactly.
+  - Game Boy games on a Game Boy Color get the boot ROM's compatibility palettes, chosen by
+    title.
+- **Sound.**
+  - Blargg's DMG and CGB sound suites pass, with no audio underruns in play.
+- **Cartridges.**
+  - ROM only, MBC1 (and multicarts), MBC2, MBC3 with its clock, and MBC5 with rumble.
+  - Mooneye's mapper tests pass, and so does rtc3test.
+  - Battery saves and the cartridge clock persist, and the clock follows the computer's clock.
+- **The player.**
+  - A library with All, Game Boy and Color tabs.
+  - Four shades for Game Boy games (Pea soup, Pocket, Backlight, Paper), for one game or all.
+  - Save states, with picking up where you quit, fast forward, rewind, gamepads and full screen.
+
+`QUICKSTART.md` covers running the player. `docs/COMPAT.md` lists every test ROM and game with its
+result, and `PROGRESS.md` gives the current state.
 
 ## Building
 
@@ -21,17 +41,18 @@ $env:OLIVE_TESTS_DIR = "$PWD\tools\tests"
 cargo test --workspace
 ```
 
-Rust 1.89 or later.
+Rust 1.89 or later. Linux builds need the ALSA and udev headers (`libasound2-dev libudev-dev`).
 
 ## Running
 
 ```powershell
+cargo run --release -p olive-frontend                      # the library
+cargo run --release -p olive-frontend -- game.gb           # straight into a game (.gb, .gbc or .zip)
 cargo run --release -p olive-frontend -- --headless --frames 600 --dump-screen out.png --serial-log out.txt game.gb
-cargo run --release -p olive-frontend -- --bench 1200 game.gbc     # headless speed
 ```
 
 `--headless` runs without a window through the same harness as `olive-test` and exits 0 on a
-pass, 1 on a fail and 2 on an error. The windowed player arrives with milestone M4.
+pass, 1 on a fail and 2 on an error.
 
 ## Licence
 
