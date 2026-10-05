@@ -339,7 +339,7 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 
 ### Games
 
-5 pass, 0 fail, 0 known fail, 0 skipped, 0 without a ROM.
+12 pass, 0 fail, 0 known fail, 0 skipped, 0 without a ROM.
 
 #### M3 — DMG games
 
@@ -355,6 +355,18 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 | Link's Awakening DX (Rev 2) | PASS | new file, Marin's house, her dialogue (window HUD and text box) |
 | Wario Land 3 | PASS | attract, title, language select, the opening scenes |
 | Pokemon Crystal (Rev 1) | PASS | new game (clock set, names), bedroom, saved; save and clock persistence in tests/saves.rs |
+
+#### M9 — Library
+
+| Test | Result | Notes |
+|---|---|---|
+| Metroid II - Return of Samus | PASS | Samus leaves her ship and walks the surface of SR388 |
+| Link's Awakening (Rev 2) | PASS | new file, Marin's house, her dialogue |
+| Pokemon Red | PASS | new game, bedroom, saved; persistence in tests/saves.rs |
+| Pokemon Pinball (Rumble Version) | PASS | Red Field in play (MBC5 + rumble) |
+| Pokemon Pinball on a DMG | PASS | dual-mode cart in Game Boy mode: Blue Field in play, four shades |
+| Shantae | PASS | title, New 1, the opening scene |
+| Link's Awakening DX on a DMG | PASS | dual-mode cart in Game Boy mode: Marin's house in four shades |
 <!-- olive-test:end -->
 
 ## Known failures and their causes

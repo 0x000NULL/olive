@@ -56,3 +56,77 @@ golden = "7b9e33efa5b756db"
 milestone = "M7 — Color games"
 name = "Pokemon Crystal (Rev 1)"
 note = "new game (clock set, names), bedroom, saved; save and clock persistence in tests/saves.rs"
+
+# --- M9: the rest of the library -------------------------------------------------------
+
+[[rom]]
+path = "gb/Metroid II - Return of Samus (World).gb"
+check = "none"
+frames = 1600
+input_file = "tests/inputs/start-mash.toml"
+golden = "d561a83adfe1d7b2"
+milestone = "M9 — Library"
+name = "Metroid II - Return of Samus"
+note = "Samus leaves her ship and walks the surface of SR388"
+
+[[rom]]
+path = "gb/Legend of Zelda, The - Link's Awakening (USA, Europe) (Rev 2).gb"
+check = "none"
+frames = 2800
+input_file = "tests/inputs/ladx.toml"
+golden = "9357c12df9b316bd"
+milestone = "M9 — Library"
+name = "Link's Awakening (Rev 2)"
+note = "new file, Marin's house, her dialogue"
+
+[[rom]]
+path = "gb/Pokemon - Red Version (USA, Europe) (SGB Enhanced).gb"
+check = "none"
+frames = 5400
+input_file = "tests/inputs/red-new-game-save.toml"
+golden = "0ff0f8bc6c0df36d"
+milestone = "M9 — Library"
+name = "Pokemon Red"
+note = "new game, bedroom, saved; persistence in tests/saves.rs"
+
+[[rom]]
+path = "gbc/Pokemon Pinball (USA, Australia) (Rumble Version) (SGB Enhanced) (GB Compatible).gbc"
+check = "none"
+frames = 1600
+input_file = "tests/inputs/start-mash.toml"
+golden = "67ec57cc93ab8896"
+milestone = "M9 — Library"
+name = "Pokemon Pinball (Rumble Version)"
+note = "Red Field in play (MBC5 + rumble)"
+
+[[rom]]
+path = "gbc/Pokemon Pinball (USA, Australia) (Rumble Version) (SGB Enhanced) (GB Compatible).gbc"
+check = "none"
+frames = 1600
+input_file = "tests/inputs/start-mash.toml"
+model = "dmg"
+golden = "9b7ab2f4b8bc59ff"
+milestone = "M9 — Library"
+name = "Pokemon Pinball on a DMG"
+note = "dual-mode cart in Game Boy mode: Blue Field in play, four shades"
+
+[[rom]]
+path = "gbc/Shantae (USA).gbc"
+check = "none"
+frames = 3000
+input_file = "tests/inputs/shantae.toml"
+golden = "19b369b90f3bcf37"
+milestone = "M9 — Library"
+name = "Shantae"
+note = "title, New 1, the opening scene"
+
+[[rom]]
+path = "gbc/Legend of Zelda, The - Link's Awakening DX (USA, Europe) (Rev 2) (SGB Enhanced) (GB Compatible).gbc"
+check = "none"
+frames = 2800
+input_file = "tests/inputs/ladx.toml"
+model = "dmg"
+golden = "8b593c219246a8b9"
+milestone = "M9 — Library"
+name = "Link's Awakening DX on a DMG"
+note = "dual-mode cart in Game Boy mode: Marin's house in four shades"
