@@ -9,7 +9,7 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 
 ### Test ROMs
 
-165 pass, 0 fail, 57 known fail, 14 skipped, 0 without a ROM.
+166 pass, 0 fail, 56 known fail, 14 skipped, 0 without a ROM.
 
 #### M1 — CPU
 
@@ -112,7 +112,7 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 
 | Test | Result | Notes |
 |---|---|---|
-| mooneye/acceptance/ppu/hblank_ly_scx_timing-GS.gb | known fail | M8: one M-cycle short from the mode-0 STAT IRQ to LY (see PROGRESS.md, PPU line-start timing). 0x42 registers (test reported failure) |
+| mooneye/acceptance/ppu/hblank_ly_scx_timing-GS.gb | PASS | Fibonacci registers |
 | mooneye/acceptance/ppu/intr_1_2_timing-GS.gb | PASS | Fibonacci registers |
 | mooneye/acceptance/ppu/intr_2_0_timing.gb | PASS | Fibonacci registers |
 | mooneye/acceptance/ppu/intr_2_mode0_timing.gb | PASS | Fibonacci registers |

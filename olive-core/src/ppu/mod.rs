@@ -48,6 +48,8 @@ pub struct Ppu {
     pub mode: u8,
     pub dot: u32,
     fifo: render::Fifo,
+    /// The 4 dots between LY moving on and the next line starting: LY=LYC reads false.
+    lyc_blank: bool,
 
     /// Internal window line counter.
     window_line: u8,
@@ -99,6 +101,7 @@ impl Ppu {
             mode: 0,
             dot: 0,
             fifo: render::Fifo::default(),
+            lyc_blank: false,
 
             window_line: 0,
             wy_hit: false,
@@ -122,8 +125,12 @@ impl Ppu {
         self.lcdc & 0x80 != 0
     }
 
+    fn coincidence(&self) -> bool {
+        self.ly == self.lyc && !self.lyc_blank
+    }
+
     pub fn read_stat(&self) -> u8 {
-        let coincidence = (self.ly == self.lyc) as u8;
+        let coincidence = self.coincidence() as u8;
         let mode = if self.lcd_on() { self.mode } else { 0 };
         0x80 | self.stat_sel | coincidence << 2 | mode
     }
@@ -226,7 +233,7 @@ impl Ppu {
     fn update_stat(&mut self, iflag: &mut u8) {
         let s = self.stat_sel;
         let line = self.lcd_on()
-            && ((s & 0x40 != 0 && self.ly == self.lyc)
+            && ((s & 0x40 != 0 && self.coincidence())
                 || (s & 0x08 != 0 && self.mode == 0)
                 || (s & 0x10 != 0 && self.mode == 1)
                 || (s & 0x20 != 0 && self.mode == 2));
@@ -259,6 +266,7 @@ impl Ppu {
                 self.wy_hit = false;
             }
             self.ly = self.line;
+            self.lyc_blank = false;
             if self.line == 144 {
                 self.mode = 1;
                 *iflag |= 0x01;
@@ -273,6 +281,13 @@ impl Ppu {
             }
             self.update_stat(iflag);
             return;
+        }
+        // LY moves on 4 dots before the line ends; until the next line starts the LY=LYC
+        // comparison reads false (Mooneye lcdon_timing-GS's tables).
+        if self.dot == DOTS_PER_LINE - 4 && self.line < 153 {
+            self.ly = self.line + 1;
+            self.lyc_blank = true;
+            self.update_stat(iflag);
         }
         if self.line == 153 && self.dot == 4 {
             self.ly = 0;
@@ -298,10 +313,37 @@ impl Ppu {
             self.oam_scan();
             self.fifo_start();
             self.update_stat(iflag);
-            self.fifo_dot();
         } else if self.dot == 1 && self.first_line {
             self.mode = 0;
             self.update_stat(iflag);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Mode-3 length (dots from mode 3 to mode 0) for a plain line with SCX = `scx`.
+    fn mode3_len(scx: u8) -> u32 {
+        let mut p = Ppu::new(false, false);
+        let mut i = 0;
+        p.write_lcdc(0x91, &mut i);
+        p.scx = scx;
+        // Run to line 2 mode 3, then count.
+        while !(p.line == 2 && p.mode == 3) {
+            p.step_dot(&mut i);
+        }
+        let start = p.dot;
+        while p.mode == 3 {
+            p.step_dot(&mut i);
+        }
+        p.dot - start
+    }
+
+    #[test]
+    fn mode3_is_172_plus_fine_scroll() {
+        let got: Vec<u32> = (0..8).map(mode3_len).collect();
+        assert_eq!(got, (0..8).map(|s| 172 + s).collect::<Vec<u32>>());
     }
 }

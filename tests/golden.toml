@@ -386,7 +386,6 @@ milestone = "M2 — Interrupts, EI/DI/HALT (Mooneye)"
 path = "mooneye/acceptance/ppu/hblank_ly_scx_timing-GS.gb"
 check = "mooneye"
 milestone = "M3 — PPU (Mooneye)"
-known_fail = "M8: one M-cycle short from the mode-0 STAT IRQ to LY (see PROGRESS.md, PPU line-start timing)"
 
 [[rom]]
 path = "mooneye/acceptance/ppu/intr_1_2_timing-GS.gb"
