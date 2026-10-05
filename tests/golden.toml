@@ -951,14 +951,14 @@ path = "samesuite/apu/channel_1/channel_1_align.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "double-speed 1 MHz grid: square/noise steps land on the 4-dot grid with a phase Olive does not match yet"
 
 [[rom]]
 path = "samesuite/apu/channel_1/channel_1_align_cpu.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "double-speed 1 MHz grid: square/noise steps land on the 4-dot grid with a phase Olive does not match yet"
 
 [[rom]]
 path = "samesuite/apu/channel_1/channel_1_delay.gb"
@@ -971,14 +971,14 @@ path = "samesuite/apu/channel_1/channel_1_duty.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "duty changes while playing take effect one sample off"
 
 [[rom]]
 path = "samesuite/apu/channel_1/channel_1_duty_delay.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "duty changes while playing take effect one sample off"
 
 [[rom]]
 path = "samesuite/apu/channel_1/channel_1_extra_length_clocking-cgb0B.gb"
@@ -1012,42 +1012,42 @@ path = "samesuite/apu/channel_1/channel_1_freq_change_timing-cgbDE.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "frequency changes take effect one sample late (CGB-D/E timing)"
 
 [[rom]]
 path = "samesuite/apu/channel_1/channel_1_nrx2_glitch.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "NRx2 write while playing ("zombie mode") is not modelled; CGB-E behaviour per SameSuite"
 
 [[rom]]
 path = "samesuite/apu/channel_1/channel_1_nrx2_speed_change.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "NRx2 write while playing ("zombie mode") is not modelled; CGB-E behaviour per SameSuite"
 
 [[rom]]
 path = "samesuite/apu/channel_1/channel_1_restart.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "retrigger while playing: the first-sample delay after a restart differs from a fresh trigger"
 
 [[rom]]
 path = "samesuite/apu/channel_1/channel_1_restart_nrx2_glitch.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "NRx2 write while playing ("zombie mode") is not modelled; CGB-E behaviour per SameSuite"
 
 [[rom]]
 path = "samesuite/apu/channel_1/channel_1_stop_div.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "channel stop through the DIV-APU length clock lands one sample off"
 
 [[rom]]
 path = "samesuite/apu/channel_1/channel_1_stop_restart.gb"
@@ -1060,49 +1060,49 @@ path = "samesuite/apu/channel_1/channel_1_sweep.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "sweep clock timing relative to a trigger; sweep_restart_2 also fails on CGB-D and SameBoy per SameSuite"
 
 [[rom]]
 path = "samesuite/apu/channel_1/channel_1_sweep_restart.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "retrigger while playing: the first-sample delay after a restart differs from a fresh trigger"
 
 [[rom]]
 path = "samesuite/apu/channel_1/channel_1_sweep_restart_2.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "sweep clock timing relative to a trigger; sweep_restart_2 also fails on CGB-D and SameBoy per SameSuite"
 
 [[rom]]
 path = "samesuite/apu/channel_1/channel_1_volume.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "channel 1 volume/envelope interplay with the sweep unit after a trigger"
 
 [[rom]]
 path = "samesuite/apu/channel_1/channel_1_volume_div.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "channel 1 volume/envelope interplay with the sweep unit after a trigger"
 
 [[rom]]
 path = "samesuite/apu/channel_2/channel_2_align.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "double-speed 1 MHz grid: square/noise steps land on the 4-dot grid with a phase Olive does not match yet"
 
 [[rom]]
 path = "samesuite/apu/channel_2/channel_2_align_cpu.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "double-speed 1 MHz grid: square/noise steps land on the 4-dot grid with a phase Olive does not match yet"
 
 [[rom]]
 path = "samesuite/apu/channel_2/channel_2_delay.gb"
@@ -1115,14 +1115,14 @@ path = "samesuite/apu/channel_2/channel_2_duty.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "duty changes while playing take effect one sample off"
 
 [[rom]]
 path = "samesuite/apu/channel_2/channel_2_duty_delay.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "duty changes while playing take effect one sample off"
 
 [[rom]]
 path = "samesuite/apu/channel_2/channel_2_extra_length_clocking-cgb0B.gb"
@@ -1142,35 +1142,35 @@ path = "samesuite/apu/channel_2/channel_2_nrx2_glitch.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "NRx2 write while playing ("zombie mode") is not modelled; CGB-E behaviour per SameSuite"
 
 [[rom]]
 path = "samesuite/apu/channel_2/channel_2_nrx2_speed_change.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "NRx2 write while playing ("zombie mode") is not modelled; CGB-E behaviour per SameSuite"
 
 [[rom]]
 path = "samesuite/apu/channel_2/channel_2_restart.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "retrigger while playing: the first-sample delay after a restart differs from a fresh trigger"
 
 [[rom]]
 path = "samesuite/apu/channel_2/channel_2_restart_nrx2_glitch.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "NRx2 write while playing ("zombie mode") is not modelled; CGB-E behaviour per SameSuite"
 
 [[rom]]
 path = "samesuite/apu/channel_2/channel_2_stop_div.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "channel stop through the DIV-APU length clock lands one sample off"
 
 [[rom]]
 path = "samesuite/apu/channel_2/channel_2_stop_restart.gb"
@@ -1189,7 +1189,7 @@ path = "samesuite/apu/channel_2/channel_2_volume_div.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "envelope clock around a DIV write (DIV-APU edge) lands one step off"
 
 [[rom]]
 path = "samesuite/apu/channel_3/channel_3_and_glitch.gb"
@@ -1294,21 +1294,21 @@ path = "samesuite/apu/channel_4/channel_4_align.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "noise frequency timer: SameSuite times the LFSR from two counters (divisor and a shift prescaler) that Olive models as one; delays and alignment are off by 1-5 samples (the LFSR sequence itself is right)"
 
 [[rom]]
 path = "samesuite/apu/channel_4/channel_4_delay.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "noise frequency timer: SameSuite times the LFSR from two counters (divisor and a shift prescaler) that Olive models as one; delays and alignment are off by 1-5 samples (the LFSR sequence itself is right)"
 
 [[rom]]
 path = "samesuite/apu/channel_4/channel_4_equivalent_frequencies.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "noise frequency timer: SameSuite times the LFSR from two counters (divisor and a shift prescaler) that Olive models as one; delays and alignment are off by 1-5 samples (the LFSR sequence itself is right)"
 
 [[rom]]
 path = "samesuite/apu/channel_4/channel_4_extra_length_clocking-cgb0B.gb"
@@ -1322,14 +1322,14 @@ path = "samesuite/apu/channel_4/channel_4_freq_change.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "noise frequency timer: SameSuite times the LFSR from two counters (divisor and a shift prescaler) that Olive models as one; delays and alignment are off by 1-5 samples (the LFSR sequence itself is right)"
 
 [[rom]]
 path = "samesuite/apu/channel_4/channel_4_frequency_alignment.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "noise frequency timer: SameSuite times the LFSR from two counters (divisor and a shift prescaler) that Olive models as one; delays and alignment are off by 1-5 samples (the LFSR sequence itself is right)"
 
 [[rom]]
 path = "samesuite/apu/channel_4/channel_4_lfsr.gb"
@@ -1354,21 +1354,21 @@ path = "samesuite/apu/channel_4/channel_4_lfsr_7_15.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "noise frequency timer: SameSuite times the LFSR from two counters (divisor and a shift prescaler) that Olive models as one; delays and alignment are off by 1-5 samples (the LFSR sequence itself is right)"
 
 [[rom]]
 path = "samesuite/apu/channel_4/channel_4_lfsr_restart.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "noise frequency timer: SameSuite times the LFSR from two counters (divisor and a shift prescaler) that Olive models as one; delays and alignment are off by 1-5 samples (the LFSR sequence itself is right)"
 
 [[rom]]
 path = "samesuite/apu/channel_4/channel_4_lfsr_restart_fast.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "noise frequency timer: SameSuite times the LFSR from two counters (divisor and a shift prescaler) that Olive models as one; delays and alignment are off by 1-5 samples (the LFSR sequence itself is right)"
 
 [[rom]]
 path = "samesuite/apu/channel_4/channel_4_volume_div.gb"
@@ -1393,7 +1393,7 @@ path = "samesuite/apu/div_write_trigger_10.gb"
 check = "mooneye"
 frames = 300
 milestone = "M8 — SameSuite (apu)"
-known_fail = "M8: SameSuite accuracy pass"
+known_fail = "DIV write at the frame-sequencer edge right after power-on"
 
 [[rom]]
 path = "samesuite/apu/div_write_trigger_volume.gb"

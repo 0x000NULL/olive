@@ -359,12 +359,32 @@ here, and so does any deliberate divergence or per-game hack (there are none).
 
 ## Known failures and their causes
 
-- **Mooneye ppu: hblank_ly_scx_timing-GS, lcdon_timing-GS, lcdon_write_timing-GS,
-  stat_lyc_onoff, intr_2_mode0_timing_sprites.** These are PPU line-start timing. On hardware,
-  LY increments about 4 dots before mode 2 starts, and STAT reads mode 0 with the LY=LYC flag
-  clear in that window. After LCD-on, line 0 goes from mode 0 straight to mode 3. Olive
-  changes LY, mode 2 and the flag on the same dot. The evidence and the variants tried are in
-  PROGRESS.md; this is scheduled for M8.
+All remaining known failures are SameSuite's sample-accurate APU tests, which read PCM12/PCM34
+mid-sample on a CGB-E. Each manifest entry gives its cause; by group:
+
+- **Noise channel timing** (channel_4_*: delay, align, equivalent_frequencies, freq_change,
+  frequency_alignment, lfsr_7_15, lfsr_restart, lfsr_restart_fast). SameSuite times the LFSR from
+  two counters, a divisor and a shift prescaler; Olive uses one timer.
+  - The LFSR sequence is right, but sample timing is off by 1-5 samples.
+  - The test's own notes call this logic "still unclear".
+- **Double-speed 1 MHz grid phase** (channel_1/2 align, align_cpu): the square channels step on
+  the 4-dot grid, but with a different phase from hardware's.
+- **NRx2 writes while playing ("zombie mode")**: nrx2_glitch, restart_nrx2_glitch,
+  nrx2_speed_change. Not modelled.
+- **Square timing details**:
+  - duty changes while playing
+  - retrigger while playing
+  - stop through the length clock
+  - sweep timing (channel_1_sweep_restart_2 also fails on CGB-D and SameBoy, per SameSuite)
+  - channel 1's volume with the sweep unit
+  - the envelope at a DIV write
+  - freq_change_timing-cgbDE
+  - div_write_trigger_10
+
+Fixed in M8 and now passing:
+- the PPU line-start timing (every Mooneye acceptance/ppu test and vblank_stat_intr-C)
+- SameSuite's DMA tests, ei_delay_halt, and the square-channel delay, stop_restart, volume,
+  freq_change and DIV-APU-skip tests
 
 ## Deliberate divergences
 
