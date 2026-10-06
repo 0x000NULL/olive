@@ -9,7 +9,7 @@ The design contract. Change it when the design changes, in the same commit.
 | `olive-core` | the emulator | none (feature `savestate`: serde + bincode 1.x) |
 | `olive-test` | harness library + `olive-test` CLI | core, clap, toml, png, zip, xxhash |
 | `olive-frontend` | the `olive` player (library, game window with the pause and palette panels, save states, settings) and `--headless` | core, test, basket-ui/app/build v0.5.0, minifb, gilrs, tiny-skia, chrono |
-| `olive-ffi` | C ABI for the iOS app (`fb_gb_*`) | core with `savestate` only |
+| `olive-ffi` | C ABI for the iOS and Android apps (`fb_gb_*`) | core with `savestate` only |
 
 ## Time
 
@@ -177,7 +177,8 @@ The design contract. Change it when the design changes, in the same commit.
   any change that needs a version bump.
 - **Not saved:** the ROM, the frame buffer, pending audio and the serial log.
 - **Refused, not migrated:** another game, another version or a bad body CRC.
-- **Compatibility.** A version bump breaks iOS save states: plan it with the iOS app first.
+- **Compatibility.** A version bump breaks iOS and Android save states: plan it with the
+  mobile apps first.
 
 ## Test harness
 
