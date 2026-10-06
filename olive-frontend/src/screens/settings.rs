@@ -37,6 +37,8 @@ pub struct SettingsCtx<'a> {
     pub hotkeys: &'a mut HotkeyMap,
     /// Output device names for the System spread (the app lists them with cpal).
     pub audio_devices: &'a [String],
+    /// A connected gamepad has motors: the Rumble choice is greyed out without one.
+    pub rumble_supported: bool,
     /// Out: true while the screen waits for a key (rebinding) or a typed path, so the app does
     /// not treat key presses as hotkeys.
     pub rebinding: bool,
@@ -87,6 +89,7 @@ enum Item {
     Rewind,
     RunAhead,
     Resume,
+    Rumble,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -234,6 +237,7 @@ fn option_labels(item: Item, ctx: &SettingsCtx) -> Vec<String> {
         Item::Rewind => s(&["Off", "5 s", "10 s", "30 s"]),
         Item::RunAhead => s(&["Off", "1 frame", "2 frames"]),
         Item::Resume => s(&["Ask", "Always", "Off"]),
+        Item::Rumble => s(&["On", "Off"]),
         Item::Device => {
             let mut v = vec!["Default".to_string()];
             v.extend(ctx.audio_devices.iter().cloned());
@@ -263,6 +267,7 @@ fn option_selected(item: Item, ctx: &SettingsCtx) -> Option<usize> {
         Item::Rewind => [0, 5, 10, 30].iter().position(|&n| n == st.rewind_seconds),
         Item::RunAhead => Some(st.run_ahead.min(2) as usize),
         Item::Resume => Some(st.resume as usize),
+        Item::Rumble => Some(usize::from(!st.rumble)),
         Item::Autosave => match st.autosave_frames {
             60 => Some(0),
             300 => Some(1),
@@ -329,7 +334,7 @@ impl SettingsScreen {
                 v.push(Item::Key(Target::FastForward));
                 v.extend(HOT_LEFT.iter().map(|(h, _)| Item::Key(Target::Hot(*h))));
                 v.extend(HOT_RIGHT.iter().map(|(h, _)| Item::Key(Target::Hot(*h))));
-                v.extend([Item::Picture, Item::Fit, Item::Palette, Item::Volume]);
+                v.extend([Item::Picture, Item::Fit, Item::Palette, Item::Volume, Item::Rumble]);
                 v
             }
             1 => {
@@ -448,6 +453,9 @@ impl SettingsScreen {
             Item::Rewind => st.rewind_seconds = [0, 5, 10, 30][i.min(3)],
             Item::RunAhead => st.run_ahead = i.min(2) as u8,
             Item::Resume => st.resume = [ResumeMode::Ask, ResumeMode::Always, ResumeMode::Off][i.min(2)],
+            // greyed out: no pad to rumble
+            Item::Rumble if !ctx.rumble_supported => {}
+            Item::Rumble => st.rumble = i == 0,
             Item::Device => {
                 if i == 0 {
                     st.audio_device = None;
@@ -981,7 +989,9 @@ impl SettingsScreen {
     /// Tick boxes for the options of `item`, wrapping at `w`. Returns the height used.
     #[allow(clippy::too_many_arguments)]
     fn options_row(&mut self, cv: &mut Canvas, ctx: &SettingsCtx, item: Item, x: f32, y: f32, w: f32, page: usize) -> f32 {
-        let pal = &PAPER;
+        // a greyed-out choice: secondary ink, no accent
+        let grey = Palette { fg: PAPER.fg2, spot: PAPER.fg2, ..PAPER };
+        let pal = if item == Item::Rumble && !ctx.rumble_supported { &grey } else { &PAPER };
         let labels = option_labels(item, ctx);
         let sel = option_selected(item, ctx);
         let focused = self.is_focus(item);
@@ -1110,8 +1120,13 @@ impl SettingsScreen {
         let rw = (w - 34.0 - 12.0).min(360.0);
         let rh = ruler(cv, x + 34.0, y1 + 4.0, rw, ctx.settings.volume, pal);
         self.hits.push(Hit { r: R { x: x + 34.0 - 6.0, y: y1, w: rw + 12.0, h: rh + 8.0 }, item: Item::Volume, kind: HitKind::Ruler, page: 1 });
-        let end = self.item_end(cv, Item::Volume, x, w, top, y1 + 4.0 + rh + 12.0, 1);
-        y = end;
+        y = self.item_end(cv, Item::Volume, x, w, top, y1 + 4.0 + rh + 12.0, 1);
+        let rumble_desc = if ctx.rumble_supported {
+            "Rumble carts, such as Pokémon Pinball, shake the gamepad."
+        } else {
+            "Rumble carts, such as Pokémon Pinball, shake the gamepad. No connected gamepad has motors."
+        };
+        y = self.option_item(cv, ctx, Item::Rumble, 5, "Rumble", rumble_desc, r, y, 1);
         cv.hrule(x, x + w, y, 1.0, pal.line);
         y += 14.0;
         y + self.note_box(cv, ctx, x, y, w) + 12.0
@@ -1280,14 +1295,15 @@ mod tests {
         pm: PadMap,
         hk: HotkeyMap,
         devices: Vec<String>,
+        rumble: bool,
     }
 
     impl Fix {
         fn new() -> Self {
-            Fix { s: Settings::default(), km: crate::input::default_keymap(), pm: crate::input::default_padmap(), hk: HotkeyMap::default(), devices: vec!["Speakers".into(), "Headphones".into()] }
+            Fix { s: Settings::default(), km: crate::input::default_keymap(), pm: crate::input::default_padmap(), hk: HotkeyMap::default(), devices: vec!["Speakers".into(), "Headphones".into()], rumble: true }
         }
         fn ctx(&mut self) -> SettingsCtx<'_> {
-            SettingsCtx { settings: &mut self.s, keymap: &mut self.km, padmap: &mut self.pm, hotkeys: &mut self.hk, audio_devices: &self.devices, rebinding: false }
+            SettingsCtx { settings: &mut self.s, keymap: &mut self.km, padmap: &mut self.pm, hotkeys: &mut self.hk, audio_devices: &self.devices, rumble_supported: self.rumble, rebinding: false }
         }
     }
 
@@ -1330,9 +1346,9 @@ mod tests {
         // left page first (8 buttons x keyboard + pad, fast-forward, 11 emulator keys), then the
         // right page
         let items = scr.items(&ctx);
-        assert_eq!(items.len(), 16 + 1 + 11 + 4);
+        assert_eq!(items.len(), 16 + 1 + 11 + 5);
         assert_eq!(items[28], Item::Picture);
-        assert_eq!(&items[29..], &[Item::Fit, Item::Palette, Item::Volume]);
+        assert_eq!(&items[29..], &[Item::Fit, Item::Palette, Item::Volume, Item::Rumble]);
         for _ in 0..28 {
             scr.update(&act(Action::Down), &mut ctx);
         }
@@ -1431,6 +1447,27 @@ mod tests {
         assert_eq!(hot_key(ctx.hotkeys, Hotkey::Screenshot), Some(Key::F4), "screenshot takes reset's old key");
         assert_eq!(ctx.settings.hotkeys.keys["reset"], "F12");
         assert!(ctx.hotkeys.keys.contains(&(Key::Escape, Hotkey::Pause)), "Esc still pauses");
+    }
+
+    #[test]
+    fn rumble_toggles_only_with_a_pad_that_has_motors() {
+        let mut fx = Fix::new();
+        let mut scr = SettingsScreen::new();
+        goto(&mut scr, &mut fx, Item::Rumble);
+        {
+            let mut ctx = fx.ctx();
+            assert!(ctx.settings.rumble);
+            assert_eq!(scr.update(&act(Action::Right), &mut ctx), SettingsOutcome::Changed);
+            assert!(!ctx.settings.rumble, "Off");
+            assert_eq!(scr.update(&act(Action::Confirm), &mut ctx), SettingsOutcome::Changed);
+            assert!(ctx.settings.rumble, "Confirm cycles back to On");
+        }
+        // no pad with motors: greyed out, nothing changes
+        fx.rumble = false;
+        let mut ctx = fx.ctx();
+        assert_eq!(scr.update(&act(Action::Right), &mut ctx), SettingsOutcome::None);
+        assert_eq!(scr.update(&act(Action::Confirm), &mut ctx), SettingsOutcome::None);
+        assert!(ctx.settings.rumble);
     }
 
     #[test]
@@ -1614,5 +1651,11 @@ mod tests {
             assert_eq!(cv.pixel(20, 100), PAPER.bg2, "desk");
             crate::render_tests::save_and_check(name, &cv);
         }
+        // no pad with motors: Rumble greyed out
+        fx.rumble = false;
+        let mut scr = SettingsScreen::new();
+        let mut cv = Canvas::new(1280, 800, Fonts::new());
+        scr.render(&mut cv, &fx.ctx());
+        crate::render_tests::save_and_check("04-settings-no-rumble", &cv);
     }
 }

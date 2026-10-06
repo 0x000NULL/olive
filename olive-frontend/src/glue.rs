@@ -1,6 +1,6 @@
 //! How `olive_core` plugs into the generic frontend traits.
 
-use crate::library::{Art, Platform, RomInfo};
+use crate::library::{Art, Library, LibraryEntry, Platform, RomInfo};
 use crate::pixels::Shades;
 use crate::saves::SaveRam;
 use crate::slots::{SlotFormat, Snapshot};
@@ -91,21 +91,36 @@ pub fn is_color_flag(cgb: CgbFlag) -> bool {
     cgb != CgbFlag::DmgOnly
 }
 
+/// The library's system tag for a Game Boy game ([`GbPlatform::probe_system`]).
+pub const SYSTEM_GB: &str = "gb";
+/// The library's system tag for a Color game: the header's CGB flag is Enhanced or CGB only.
+pub const SYSTEM_GBC: &str = "gbc";
+
 /// The library's save id: the save memory (`battery`, `clock` = battery and MBC3 clock, or
-/// `none`), with `+color` for a Color game. The library stores it as is, and its tabs read the
-/// system back from it ([`is_color_save`]).
-pub fn save_kind(battery: bool, rtc: bool, color: bool) -> String {
-    let kind = match (battery, rtc) {
+/// `none`). The system is the library's tag ([`SYSTEM_GB`], [`SYSTEM_GBC`]), not part of it.
+pub fn save_kind(battery: bool, rtc: bool) -> String {
+    match (battery, rtc) {
         (true, true) => "clock",
         (true, false) => "battery",
         _ => "none",
-    };
-    if color { format!("{kind}+color") } else { kind.to_string() }
+    }
+    .to_string()
 }
 
-/// The save id names a Color game.
+/// A save id from v0.2.0 and earlier, which ended in `+color` for a Color game. Such an id
+/// lasts until the first scan with tags re-reads the ROM; until then it still says Color.
 pub fn is_color_save(save: &str) -> bool {
     save.ends_with("+color")
+}
+
+/// A library entry is a Color game: its system tag, or for an entry not yet tagged (an index
+/// from before tags, until the scan re-reads it) the old `+color` save id.
+pub fn is_color_entry(lib: &Library, e: &LibraryEntry) -> bool {
+    match lib.system_of(&e.path) {
+        SYSTEM_GBC => true,
+        SYSTEM_GB => false,
+        _ => is_color_save(&e.save),
+    }
 }
 
 fn kind_of(save: &str) -> &str {
@@ -122,9 +137,9 @@ pub fn save_name(save: &str) -> &'static str {
     }
 }
 
-/// The system a save id names: `GB` or `GBC` (the label's tag).
-pub fn system_tag(save: &str) -> &'static str {
-    if is_color_save(save) { "GBC" } else { "GB" }
+/// The system on a cartridge label: `GB` or `GBC`.
+pub fn system_tag(lib: &Library, e: &LibraryEntry) -> &'static str {
+    if is_color_entry(lib, e) { "GBC" } else { "GB" }
 }
 
 /// Frames a title capture runs (10 s of game time: past the logos, before most attract modes).
@@ -147,24 +162,31 @@ impl Platform for GbPlatform {
     }
 
     fn probe(&self, path: &Path) -> RomInfo {
+        self.probe_system(path).0
+    }
+
+    /// The cartridge header, tagged [`SYSTEM_GBC`] for a Color game and [`SYSTEM_GB`]
+    /// otherwise; an unreadable file has no tag.
+    fn probe_system(&self, path: &Path) -> (RomInfo, String) {
         let rom = match olive_test::load_rom(path) {
             Ok(rom) => rom,
-            Err(e) => return RomInfo { unreadable: Some(format!("{e:#}")), ..RomInfo::default() },
+            Err(e) => return (RomInfo { unreadable: Some(format!("{e:#}")), ..RomInfo::default() }, String::new()),
         };
         let rom_len = rom.len() as u64;
         let gb = match Gb::new(&rom, olive_core::Options::default()) {
             Ok(g) => g,
-            Err(e) => return RomInfo { rom_len, unreadable: Some(e.to_string()), ..RomInfo::default() },
+            Err(e) => return (RomInfo { rom_len, unreadable: Some(e.to_string()), ..RomInfo::default() }, String::new()),
         };
         let h = &gb.header;
-        RomInfo {
+        let info = RomInfo {
             rom_len,
             code: code_of(gb.rom_crc32()),
             version: h.version,
-            save: save_kind(h.battery, h.rtc, is_color_flag(h.cgb)),
+            save: save_kind(h.battery, h.rtc),
             header_title: h.title.clone(),
             unreadable: None,
-        }
+        };
+        (info, if is_color_flag(h.cgb) { SYSTEM_GBC } else { SYSTEM_GB }.to_string())
     }
 
     fn slot_art(&self, rom: &Path) -> Option<Art> {
@@ -265,13 +287,57 @@ pub mod tests {
         assert_eq!((good.subtitle.as_str(), good.rom_len, good.save.as_str()), ("World", 0x8000, "battery"));
         assert_eq!(good.code, code_of(gb(&test_rom(0x03, 0)).rom_crc32()));
         let colour = got.iter().find(|e| e.title == "Colour Test").expect("the Color ROM");
-        assert_eq!(colour.save, "clock+color");
-        assert!(is_color_save(&colour.save) && !is_color_save(&good.save));
+        assert_eq!(colour.save, "clock", "no +color suffix: the system is the library's tag");
+        let p = GbPlatform { shades: Shades::PeaSoup };
+        assert_eq!(p.probe_system(&dir.join("Colour Test (World).gbc")).1, SYSTEM_GBC);
+        assert_eq!(p.probe_system(&dir.join("Loop Test (World).gb")).1, SYSTEM_GB);
+        assert_eq!(p.probe_system(&dir.join("Tiny.gb")).1, "", "an unreadable file has no tag");
+        assert_eq!(p.probe(&dir.join("Loop Test (World).gb")), p.probe_system(&dir.join("Loop Test (World).gb")).0);
         let tiny = got.iter().find(|e| e.title == "Tiny.gb").expect("too small is listed, unreadable");
         assert!(tiny.unreadable.is_some());
         let bad = got.iter().find(|e| e.title == "Broken (USA).zip").expect("bad zip is listed, unreadable");
         assert!(bad.unreadable.is_some());
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// The library tabs come from the scan's tags; a v0.2.0 library (index only, `+color` save
+    /// ids) still shows its Color games as Color until the scan re-reads them, then heals.
+    #[test]
+    fn library_tags_and_old_color_ids() {
+        let dir = temp_dir("tags");
+        let cache = temp_dir("tags-cache");
+        fs::write(dir.join("Loop Test (World).gb"), test_rom(0x03, 0)).unwrap();
+        fs::write(dir.join("Colour Test (World).gbc"), test_rom(0x10, 0x80)).unwrap();
+        let platform = std::sync::Arc::new(GbPlatform { shades: Shades::PeaSoup });
+        let mut lib = Library::new(vec![dir.clone()], Some(cache.clone()), platform.clone());
+        let t0 = std::time::Instant::now();
+        while lib.is_scanning() || lib.entries().len() < 2 {
+            lib.poll();
+            assert!(t0.elapsed().as_secs() < 30, "scan timed out");
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        let colour = dir.join("Colour Test (World).gbc");
+        assert_eq!(lib.system_of(&colour), SYSTEM_GBC);
+        assert_eq!(lib.system_of(&dir.join("Loop Test (World).gb")), SYSTEM_GB);
+        assert_eq!(lib.systems(), vec![SYSTEM_GB, SYSTEM_GBC]);
+        let titles = |s: Option<&str>| lib.entries_in(s).map(|e| e.title.clone()).collect::<Vec<_>>();
+        assert_eq!(titles(Some(SYSTEM_GBC)), vec!["Colour Test"]);
+        assert_eq!(titles(Some(SYSTEM_GB)), vec!["Loop Test"]);
+        assert_eq!(titles(None).len(), 2);
+        let e = lib.entry(&colour).unwrap();
+        assert!(is_color_entry(&lib, e) && e.save == "clock");
+        assert_eq!(system_tag(&lib, e), "GBC");
+
+        // an untagged v0.2.0 entry: the old save id still says which system
+        let mut old = e.clone();
+        old.save = "battery+color".into();
+        let fixed = Library::from_entries(vec![dir.clone()], vec![old]);
+        let e = &fixed.entries()[0];
+        assert_eq!(fixed.system_of(&e.path), "");
+        assert!(is_color_entry(&fixed, e));
+        assert_eq!((system_tag(&fixed, e), save_name(&e.save)), ("GBC", "battery save"));
+        let _ = fs::remove_dir_all(&dir);
+        let _ = fs::remove_dir_all(&cache);
     }
 
     #[test]
@@ -381,12 +447,11 @@ pub mod tests {
     fn codes_and_save_names() {
         assert_eq!(code_of(0x3337_EC46), "3337EC46");
         assert_eq!(code_of(0xAB), "000000AB");
-        assert_eq!((save_kind(true, false, false), save_kind(false, false, false)), ("battery".to_string(), "none".to_string()));
-        assert_eq!(save_kind(true, true, true), "clock+color");
-        assert_eq!(save_kind(false, false, true), "none+color");
+        assert_eq!((save_kind(true, false), save_kind(false, false), save_kind(true, true)), ("battery".to_string(), "none".to_string(), "clock".to_string()));
+        // v0.2.0 ids carried "+color"; they read the same until the scan replaces them
         assert_eq!(save_name("battery+color"), "battery save");
         assert_eq!((save_name("clock"), save_name("none+color"), save_name("??")), ("battery save and clock", "no save", "no save"));
-        assert_eq!((system_tag("none"), system_tag("battery+color")), ("GB", "GBC"));
+        assert!(is_color_save("battery+color") && !is_color_save("battery"));
         assert!(is_color_flag(CgbFlag::Enhanced) && is_color_flag(CgbFlag::CgbOnly) && !is_color_flag(CgbFlag::DmgOnly));
     }
 

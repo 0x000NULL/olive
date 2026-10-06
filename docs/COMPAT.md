@@ -402,7 +402,7 @@ Fixed in M8 and now passing:
 
 - **Supported:**
   - ROM only, MBC1 (with MBC1M multicart detection), MBC2, MBC3 (with its clock), MBC5 (with
-    rumble).
+    rumble: `Gb::take_rumble` once per frame drives the gamepad motors).
   - HuC1 (the IR port reads "no light").
   - MBC7 (accelerometer through `Gb::set_tilt`, 93LC56 EEPROM).
   - Pocket Camera as a stub: captures finish at once with a blank picture.

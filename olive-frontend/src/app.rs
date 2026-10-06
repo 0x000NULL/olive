@@ -55,6 +55,12 @@ fn old_version(why: &str) -> bool {
     why.contains("state format") || why.contains("save state version")
 }
 
+/// The pads' rumble strength for a frame whose motor state was `motor`, with the Rumble setting
+/// `enabled`.
+pub fn rumble_strength(motor: bool, enabled: bool) -> f32 {
+    if motor && enabled { 1.0 } else { 0.0 }
+}
+
 /// How far the MBC7 tilt moves per frame toward the held direction (full tilt in 10 frames).
 const TILT_STEP: f32 = 0.1;
 
@@ -71,6 +77,9 @@ pub struct Session {
     pub gb: Gb,
     /// MBC7 tilt from the D-pad, eased per frame (see `set_buttons`).
     tilt: (f32, f32),
+    /// The rumble motor over the real frames since [`Session::take_rumble`]: `None` when no
+    /// frame ran, else whether the motor ran.
+    rumble: Option<bool>,
     pub rom: PathBuf,
     pub game: String,
     pub saves: SaveManager,
@@ -122,7 +131,7 @@ impl Session {
         };
         let code = crate::glue::code_of(gb.rom_crc32());
         let h = &gb.header;
-        let save = crate::glue::save_kind(h.battery, h.rtc, crate::glue::is_color_flag(h.cgb));
+        let save = crate::glue::save_kind(h.battery, h.rtc);
         println!("rom: {game} [{code}] {:?} {:?}, {}", gb.model(), h.mapper, crate::glue::save_name(&save));
         let saves = SaveManager::new(olive_test::save_path_for(rom));
         match saves.load(&mut Machine::new(&mut gb, Shades::PeaSoup)) {
@@ -179,6 +188,7 @@ impl Session {
             run_ahead: 0,
             resume_prompt: None,
             tilt: (0.0, 0.0),
+            rumble: None,
             shades: Shades::PeaSoup,
             sav_written,
         })
@@ -197,6 +207,9 @@ impl Session {
             self.resync();
         }
         let stop = self.gb.run_frame();
+        // before run-ahead, whose frames are thrown away
+        let motor = self.gb.take_rumble();
+        self.rumble = Some(self.rumble.unwrap_or(false) | motor);
         if self.rewind.enabled() && self.frames.is_multiple_of(REWIND_EVERY) {
             self.rewind.push(self.gb.save_state());
         }
@@ -307,10 +320,18 @@ impl Session {
         self.locked = false;
         self.gb.set_buttons(self.input);
         self.gb.run_frame();
+        self.gb.take_rumble();
+        self.rumble = Some(false);
         self.gb.drain_audio(&mut self.samples);
         self.samples.clear();
         self.fps.tick();
         true
+    }
+
+    /// Whether the rumble motor ran during the frames played since the last call; `None` when
+    /// no frame was played (paused), so the pads' own timeout stops the motors.
+    pub fn take_rumble(&mut self) -> Option<bool> {
+        self.rumble.take()
     }
 
     /// Seconds of rewind to keep (0 = off).
@@ -520,6 +541,9 @@ pub struct App {
     settings_path: Option<PathBuf>,
     settings_screen: SettingsScreen,
     audio_devices: Vec<String>,
+    /// A connected gamepad has motors (the main loop keeps it current; Settings greys Rumble
+    /// out without one).
+    pub rumble_supported: bool,
     /// Settings changed: re-apply to the video/audio/session on the next loop iteration.
     pub settings_dirty: bool,
     /// Fast-forward speed limit as a multiple of real time (None = as fast as the host allows).
@@ -579,6 +603,7 @@ impl App {
             settings_path,
             settings_screen: SettingsScreen::new(),
             audio_devices: AudioOut::list_devices(),
+            rumble_supported: false,
             settings_dirty: false,
             ff_limit,
             states: None,
@@ -814,6 +839,7 @@ impl App {
                 padmap: &mut self.padmap,
                 hotkeys: &mut self.hotkeys,
                 audio_devices: &self.audio_devices,
+                rumble_supported: self.rumble_supported,
                 rebinding: false,
             };
             self.settings_screen.update(input, &mut ctx)
@@ -835,6 +861,14 @@ impl App {
     }
 
     /// One iteration: react to input, advance the emulator if it is running.
+    /// The rumble strength for the pads after the frames just played (`Gamepads::set_rumble`):
+    /// full while the cart's motor ran, 0 when it did not or Rumble is off in the settings.
+    /// `None` when no frame was played, so a paused game's pads stop by themselves.
+    pub fn take_rumble(&mut self) -> Option<f32> {
+        let on = self.session.as_mut()?.take_rumble()?;
+        Some(rumble_strength(on, self.settings.rumble))
+    }
+
     pub fn update(&mut self, input: &UiInput, video: &Video) -> Result<()> {
         self.step = false;
         // full screen works on every screen but Settings (where keys may be being rebound);
@@ -1278,6 +1312,7 @@ impl App {
                     padmap: &mut self.padmap,
                     hotkeys: &mut self.hotkeys,
                     audio_devices: &self.audio_devices,
+                    rumble_supported: self.rumble_supported,
                     rebinding: false,
                 };
                 self.settings_screen.render(&mut self.canvas, &ctx);
@@ -1413,6 +1448,32 @@ mod tests {
         let mut f = session(&other);
         f.set_buttons(olive_core::button::RIGHT as u16);
         assert_eq!(f.gb.bus.cart.tilt, (0.0, 0.0));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_rumble_cart_drives_the_pads_once_per_frame() {
+        let dir = temp("rumble");
+        // MBC5 + rumble whose loop writes $4A to $4000 (instead of $42 to $A000): bit 3, the motor
+        let mut code = test_rom(0x1E, 0);
+        code[0x156] = 0x4A;
+        code[0x158..0x15A].copy_from_slice(&[0x00, 0x40]);
+        let rom = dir.join("Shake (World).gb");
+        std::fs::write(&rom, &code).unwrap();
+        let mut s = session(&rom);
+        s.take_rumble();
+        s.step();
+        assert_eq!(s.take_rumble(), Some(true), "the motor ran this frame");
+        assert_eq!(s.take_rumble(), None, "no frame since: the pads time out by themselves");
+        // the same cart with the motor never switched on
+        let quiet = dir.join("Quiet (World).gb");
+        std::fs::write(&quiet, test_rom(0x1E, 0)).unwrap();
+        let mut q = session(&quiet);
+        q.take_rumble();
+        q.step();
+        assert_eq!(q.take_rumble(), Some(false));
+        // the Rumble setting
+        assert_eq!((rumble_strength(true, true), rumble_strength(true, false), rumble_strength(false, true)), (1.0, 0.0, 0.0));
         let _ = std::fs::remove_dir_all(&dir);
     }
 

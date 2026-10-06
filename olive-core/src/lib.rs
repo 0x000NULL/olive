@@ -238,6 +238,15 @@ impl Gb {
         self.bus.cart.tilt = (x, y);
     }
 
+    /// Whether the rumble motor ran during the frames since the last call (MBC5 rumble carts;
+    /// always false for other carts). Call once per emulated frame and pass it to the pads.
+    pub fn take_rumble(&mut self) -> bool {
+        let cart = &mut self.bus.cart;
+        let on = cart.rumble_on || cart.rumble_seen;
+        cart.rumble_seen = false;
+        on
+    }
+
     /// The host's local Unix time for the cartridge clock.
     pub fn set_host_time(&mut self, now: i64) {
         self.bus.cart.sync_host_time(now);

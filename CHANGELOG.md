@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.3.0 — 2026-10-05
+
+Rumble, and library tabs from the cartridge.
+
+- Rumble: Pokémon Pinball and other rumble cartridges shake the gamepad while the game runs its
+  motor. It stops by itself when the game is paused or closed. Settings → Screen & sound has a
+  Rumble switch, greyed out when no connected gamepad has motors.
+- The library's Game Boy and Color tabs now come from each cartridge's header, kept beside the
+  library index. The first start after updating reads every game once more in the background,
+  sorting each onto its tab as it goes (All shows everything meanwhile).
+- Built on fruit-basket v0.5.0.
+
 ## v0.2.0 — 2026-10-05
 
 Accuracy and more cartridges.

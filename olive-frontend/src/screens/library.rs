@@ -40,7 +40,7 @@ use crate::ui::tokens::{component as comp, font as fnt, label_for, layout as lay
 use crate::ui::widgets::{self, mix};
 use crate::config::{SCREEN_H, SCREEN_W};
 use minifb::Key;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant, SystemTime};
 use tiny_skia::{Color, Paint, Pixmap, Transform};
@@ -404,11 +404,12 @@ impl LibraryScreen {
 
     fn grid(&self, lib: &Library) -> Grid {
         let entries = lib.entries();
-        let tab = self.tab;
+        // the tab's games, by the system tag the scan gave each ROM
+        let on_tab: HashSet<&Path> = lib.entries_in(self.tab.system()).map(|e| e.path.as_path()).collect();
         // the console keeps the last-played game on the tabs it belongs to
-        let console = self.console_path(lib).and_then(|p| entries.iter().position(|e| e.path == p)).filter(|&i| tab.holds(&entries[i].save));
+        let console = self.console_path(lib).and_then(|p| entries.iter().position(|e| e.path == p)).filter(|&i| on_tab.contains(entries[i].path.as_path()));
         let q = self.find.to_lowercase();
-        let carts = entries.iter().enumerate().filter(|(i, e)| Some(*i) != console && tab.holds(&e.save) && matches_find(e, &q)).map(|(i, _)| i).collect();
+        let carts = entries.iter().enumerate().filter(|(i, e)| Some(*i) != console && on_tab.contains(e.path.as_path()) && matches_find(e, &q)).map(|(i, _)| i).collect();
         Grid { console, carts }
     }
 
@@ -834,7 +835,7 @@ impl LibraryScreen {
             let ease = 1.0 - (1.0 - lift) * (1.0 - lift);
             let off = comp::CART_HOVER_LIFT * ease;
             let strip = self.strips.get(&e.path).map(|(_, s)| s.as_slice());
-            draw_cart(cv, Rect::new(r.x, r.y - off, r.w, r.h), e, strip, selected, off, pal);
+            draw_cart(cv, Rect::new(r.x, r.y - off, r.w, r.h), e, crate::glue::system_tag(lib, e), strip, selected, off, pal);
             if let Some(vis) = r.intersect(&g.viewport) {
                 hits.push((vis, e.path.clone()));
             }
@@ -912,7 +913,7 @@ impl LibraryScreen {
             }
             return;
         }
-        let system = if crate::glue::is_color_save(&e.save) { "Game Boy Color" } else { "Game Boy" };
+        let system = if crate::glue::is_color_entry(lib, &e) { "Game Boy Color" } else { "Game Boy" };
         widgets::detail_row(cv, sx, y, col, "SYSTEM", system, false, pal);
         y += pitch;
         let cart = format!("{} · {} · {}", e.code, fmt::fmt_size(e.rom_len), crate::glue::save_name(&e.save));
@@ -1140,8 +1141,9 @@ fn draw_slot(cv: &mut Canvas, cell: Rect, code: Option<&str>, selected: bool, pa
     }
 }
 
-/// One cartridge at `r` (already lifted).
-fn draw_cart(cv: &mut Canvas, r: Rect, e: &LibraryEntry, strip: Option<&[u8]>, selected: bool, lifted: f32, pal: &Palette) {
+/// One cartridge at `r` (already lifted); `system` is the label's `GB` / `GBC`.
+#[allow(clippy::too_many_arguments)]
+fn draw_cart(cv: &mut Canvas, r: Rect, e: &LibraryEntry, system: &str, strip: Option<&[u8]>, selected: bool, lifted: f32, pal: &Palette) {
     let shadow = mix(object::FOAM, [0, 0, 0], 0.55);
     cv.round_rect(r.x, r.y + 3.0 + lifted, r.w, r.h, comp::CART_RADIUS, shadow);
     cv.round_rect(r.x, r.y, r.w, r.h, comp::CART_RADIUS, object::CART_SHELL);
@@ -1189,7 +1191,7 @@ fn draw_cart(cv: &mut Canvas, r: Rect, e: &LibraryEntry, strip: Option<&[u8]>, s
         cv.text(tx, y, &sub, &st);
     }
     let code = Style::data(8.4).color(ink);
-    let line = cv.fonts.ellipsize(&code, &format!("{} · {}", crate::glue::system_tag(&e.save), e.code), tw);
+    let line = cv.fonts.ellipsize(&code, &format!("{system} · {}", e.code), tw);
     cv.text(tx, lab.y + lab.h - 14.0, &line, &code);
 }
 
@@ -1283,13 +1285,18 @@ mod tests {
         Library::from_entries(vec![dir.to_path_buf()], v)
     }
 
-    /// Bravo and Echo are Color games (`+color`, the header's CGB flag).
+    /// Bravo and Echo are Color games (tagged `gbc`, the header's CGB flag); the rest `gb`.
     fn lib_mixed(dir: &Path) -> Library {
-        lib_with(dir, |v| {
+        let mut lib = lib_with(dir, |v| {
             for e in v.iter_mut().filter(|e| e.title == "Bravo" || e.title == "Echo") {
-                e.save = crate::glue::save_kind(true, e.title == "Echo", true);
+                e.save = crate::glue::save_kind(true, e.title == "Echo");
             }
-        })
+        });
+        let tags: Vec<(PathBuf, bool)> = lib.entries().iter().map(|e| (e.path.clone(), e.title == "Bravo" || e.title == "Echo")).collect();
+        for (p, colour) in tags {
+            lib.set_system(&p, if colour { crate::glue::SYSTEM_GBC } else { crate::glue::SYSTEM_GB });
+        }
+        lib
     }
 
     fn screen() -> LibraryScreen {
@@ -1604,7 +1611,7 @@ mod tests {
             .map(|(t, sub, c, colour)| {
                 let mut e = entry(&dir, t, c);
                 e.subtitle = sub.to_string();
-                e.save = crate::glue::save_kind(*t != "Tetris", false, *colour);
+                e.save = crate::glue::save_kind(*t != "Tetris", false);
                 e.path = dir.join(format!("{t} ({sub}).{}", if *colour { "gbc" } else { "gb" }));
                 e
             })
@@ -1614,6 +1621,13 @@ mod tests {
         entries.push(bad);
         let mut lib = Library::from_entries(vec![dir], entries);
         let paths: Vec<PathBuf> = lib.entries().iter().map(|e| e.path.clone()).collect();
+        for p in &paths {
+            match p.extension().and_then(|x| x.to_str()) {
+                Some("gbc") => lib.set_system(p, crate::glue::SYSTEM_GBC),
+                Some("gb") => lib.set_system(p, crate::glue::SYSTEM_GB),
+                _ => {}
+            }
+        }
         for (i, p) in paths.iter().enumerate().take(3) {
             let rgb = crate::pixels::bgr555_frame_rgb(&crate::render_tests::test_frame(i as u16));
             lib.set_art(p, Art::new(SCREEN_W, SCREEN_H, rgb));

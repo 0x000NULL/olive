@@ -145,6 +145,7 @@ fn run(cli: &Cli) -> Result<()> {
 
     while video.is_open() && !app.quit {
         let polls = pads.poll_ports(&[&app.padmap]);
+        app.rumble_supported = pads.rumble_supported();
         let input = video.gather_input(&app.keymap, &polls, Instant::now());
         app.update(&input, &video)?;
         if app.quit {
@@ -163,6 +164,10 @@ fn run(cli: &Cli) -> Result<()> {
         }
         app.render(&mut video)?;
         app.pace();
+        // after the frames this pass played (fast forward plays several)
+        if let Some(strength) = app.take_rumble() {
+            pads.set_rumble(strength);
+        }
     }
     let size = video.windowed_size();
     app.shutdown(size);

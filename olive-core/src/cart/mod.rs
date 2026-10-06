@@ -62,6 +62,10 @@ pub struct Cart {
     pub rtc: Option<Rtc>,
     /// Rumble motor state (MBC5 rumble carts: RAM bank bit 3).
     pub rumble_on: bool,
+    /// The motor was switched on since the last `Gb::take_rumble` (games pulse it within a
+    /// frame). Not part of a save state.
+    #[cfg_attr(feature = "savestate", serde(skip))]
+    pub rumble_seen: bool,
     #[cfg_attr(feature = "savestate", serde(skip))]
     rom_banks: usize,
     #[cfg_attr(feature = "savestate", serde(skip))]
@@ -106,6 +110,7 @@ impl Cart {
             mbc,
             rtc: if header.rtc { Some(Rtc::default()) } else { None },
             rumble_on: false,
+            rumble_seen: false,
             rom_banks: banks,
             battery: header.battery,
             rumble: header.rumble,
@@ -200,6 +205,7 @@ impl Cart {
                 0x4000..=0x5FFF => {
                     if rumble {
                         self.rumble_on = v & 0x08 != 0;
+                        self.rumble_seen |= self.rumble_on;
                         *ram_bank = v & 0x07;
                     } else {
                         *ram_bank = v & 0x0F;
@@ -499,6 +505,20 @@ mod tests {
 
     fn bank_at_4000(c: &Cart) -> usize {
         c.read_rom(0x4100) as usize | (c.read_rom(0x6000) as usize) << 8
+    }
+
+    #[test]
+    fn mbc5_rumble_latches_a_pulse() {
+        let (mut c, h) = Cart::new(&rom(0x1E, 2, 3)).unwrap(); // MBC5 + rumble + RAM + battery
+        assert!(h.rumble);
+        c.write_rom(0x4000, 0x0B);
+        assert!(c.rumble_on && c.rumble_seen);
+        c.write_rom(0x4000, 0x03);
+        assert!(!c.rumble_on && c.rumble_seen, "a pulse within the frame is remembered");
+        // Other MBC5 carts have no motor: bit 3 selects a RAM bank.
+        let (mut plain, _) = Cart::new(&rom(0x1B, 2, 4)).unwrap();
+        plain.write_rom(0x4000, 0x08);
+        assert!(!plain.rumble_on && !plain.rumble_seen);
     }
 
     #[test]

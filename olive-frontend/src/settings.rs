@@ -142,13 +142,14 @@ impl LibraryTab {
         Self::ALL[(i + step).rem_euclid(Self::ALL.len() as i32) as usize]
     }
 
-    /// Whether a game whose library save id is `save` belongs on this tab (Color = the header's
-    /// CGB flag is Enhanced or CGB only, see `glue::save_kind`).
-    pub fn holds(self, save: &str) -> bool {
+    /// The library system tag this tab shows (`Library::entries_in`): `None` for every game,
+    /// else the tag `GbPlatform::probe_system` gives (Color = the header's CGB flag is Enhanced
+    /// or CGB only).
+    pub fn system(self) -> Option<&'static str> {
         match self {
-            LibraryTab::All => true,
-            LibraryTab::GameBoy => !crate::glue::is_color_save(save),
-            LibraryTab::Color => crate::glue::is_color_save(save),
+            LibraryTab::All => None,
+            LibraryTab::GameBoy => Some(crate::glue::SYSTEM_GB),
+            LibraryTab::Color => Some(crate::glue::SYSTEM_GBC),
         }
     }
 }
@@ -286,6 +287,8 @@ pub struct Settings {
     pub resume: ResumeMode,
     /// The library tab last shown.
     pub library_tab: LibraryTab,
+    /// Rumble carts shake the gamepad (when it has motors).
+    pub rumble: bool,
     /// The palette of every Game Boy game without a choice of its own.
     pub palette: Shades,
     /// Per-game palettes, by ROM CRC32 (`glue::code_of`).
@@ -321,6 +324,7 @@ impl Default for Settings {
             run_ahead: 0,
             resume: ResumeMode::Ask,
             library_tab: LibraryTab::All,
+            rumble: true,
             palette: Shades::PeaSoup,
             palettes: BTreeMap::new(),
             window: None,
@@ -331,7 +335,7 @@ impl Default for Settings {
 }
 
 /// Every key this version writes.
-const KNOWN_KEYS: [&str; 19] = [
+const KNOWN_KEYS: [&str; 20] = [
     "picture",
     "screen",
     "ff_limit",
@@ -348,6 +352,7 @@ const KNOWN_KEYS: [&str; 19] = [
     "run_ahead",
     "resume",
     "library_tab",
+    "rumble",
     "palette",
     "palettes",
     "window",
@@ -393,6 +398,7 @@ impl Settings {
         field!(run_ahead);
         field!(resume);
         field!(library_tab);
+        field!(rumble);
         field!(palette);
         field!(window);
         // one bad entry costs only that game's choice
@@ -576,6 +582,7 @@ mod tests {
         s.autosave_frames = 600;
         s.window = Some((1024, 700));
         s.library_tab = LibraryTab::Color;
+        s.rumble = false;
         s.palette = Shades::Backlight;
         s.palettes.insert("46DBBC4B".into(), Shades::Pocket);
         let mut km = default_keymap();
@@ -597,6 +604,8 @@ mod tests {
         assert!(text.contains("palette = \"backlight\""), "{text}");
         assert!(text.contains("[palettes]") && text.contains("46DBBC4B = \"pocket\""), "{text}");
         assert!(text.contains("library_tab = \"color\""), "{text}");
+        assert!(text.contains("rumble = false"), "{text}");
+        assert!(Settings::default().rumble, "rumble is on until switched off");
         let _ = std::fs::remove_dir_all(&d);
     }
 
@@ -639,11 +648,7 @@ mod tests {
         assert_eq!(LibraryTab::ALL.map(|t| t.label()), ["All", "Game Boy", "Color"]);
         assert_eq!(LibraryTab::All.step(1), LibraryTab::GameBoy);
         assert_eq!(LibraryTab::All.step(-1), LibraryTab::Color, "wraps");
-        let dmg = crate::glue::save_kind(true, false, false);
-        let cgb = crate::glue::save_kind(false, false, true);
-        assert!(LibraryTab::All.holds(&dmg) && LibraryTab::All.holds(&cgb));
-        assert!(LibraryTab::GameBoy.holds(&dmg) && !LibraryTab::GameBoy.holds(&cgb));
-        assert!(LibraryTab::Color.holds(&cgb) && !LibraryTab::Color.holds(&dmg));
+        assert_eq!(LibraryTab::ALL.map(|t| t.system()), [None, Some("gb"), Some("gbc")]);
     }
 
     #[test]
