@@ -138,8 +138,12 @@ The design contract. Change it when the design changes, in the same commit.
 ## Cartridges (`cart/`)
 
 - **Mappers:** ROM only, MBC1 (and MBC1M multicart, detected by a second logo at 0x40104), MBC2,
-  MBC3 with RTC, and MBC5 with rumble. MBC6/7, HuC1/3, MMM01 and the camera are refused as
-  unsupported until they're implemented.
+  MBC3 with RTC, MBC5 with rumble, HuC1 (IR reads "no light"), MBC7 (accelerometer through
+  `Gb::set_tilt`, 93LC56 EEPROM) and the Pocket Camera as a stub (blank captures). HuC3, MBC6,
+  MMM01 and TAMA5 are refused as unsupported.
+- **Rumble:** the MBC5 motor bit sets `Cart::rumble_on` and latches `rumble_seen`, so a pulse
+  inside a frame counts. `Gb::take_rumble` returns and clears it once per frame; the latch is not
+  part of a save state.
 - **Battery save:** the external RAM, then for MBC3 clock carts the 48-byte footer VBA-M and BGB
   use:
   - current s m h dl dh
@@ -150,10 +154,27 @@ The design contract. Change it when the design changes, in the same commit.
 - **The clock** counts emulated time. `Gb::set_host_time(now)` adds the host time that passed
   since the save was written ("the cartridge clock follows the device").
 
+## Front end (`olive-frontend`)
+
+- **Shared crates:** basket-ui / basket-app / basket-build at fruit-basket v0.5.0. Olive supplies
+  the `Machine` and `GbPlatform` glue (`glue.rs`), slot magic `GBCL`, app dir `olive`, resume in
+  slot 9.
+- **Library tabs:** `GbPlatform::probe_system` tags each ROM `gb` or `gbc` (the header's CGB
+  flag); basket-app keeps the tags in `systems.toml` beside the index. The tabs are
+  `Library::entries_in(None | Some("gb") | Some("gbc"))` and labels read `Library::system_of`.
+  The save id holds only the save kind (`battery`, `clock`, `none`); v0.2.0's `+color` suffix is
+  still read for entries not yet re-tagged.
+- **Rumble:** the session takes `Gb::take_rumble` after each real frame (run-ahead frames are
+  discarded) and the main loop passes `App::take_rumble` to `Gamepads::set_rumble` (1.0 or 0.0,
+  0.0 when the Rumble setting is off). No call while paused: basket-app stops the motors 250 ms
+  after the last one.
+- **Tilt:** MBC7 carts take their tilt from the D-pad, eased 0.1 per frame.
+
 ## Save states (`state.rs`)
 
-- **Layout:** `GBCS`, version (u32), ROM CRC32 (u32), body CRC32 (u32), then bincode 1.x of
-  `{cpu, bus}`.
+- **Layout:** `GBCS`, version (u32, currently 2), ROM CRC32 (u32), body CRC32 (u32), then
+  bincode 1.x of `{cpu, bus}`. Trailing bytes are refused, and a layout-fingerprint test fails on
+  any change that needs a version bump.
 - **Not saved:** the ROM, the frame buffer, pending audio and the serial log.
 - **Refused, not migrated:** another game, another version or a bad body CRC.
 - **Compatibility.** A version bump breaks iOS save states: plan it with the iOS app first.

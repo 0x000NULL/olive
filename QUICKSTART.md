@@ -37,6 +37,8 @@ pressing the D-pad. Hold a direction to lean further; let go and it levels out.
 
 Gamepads: South = A, East = B, Start, Select (Back), the D-pad or the left stick. Guide, or Start
 and Select held for a second, pauses. Every key and button can be changed in Settings › Controls.
+Rumble cartridges (such as Pokémon Pinball) shake a gamepad that has motors; Settings › Screen &
+sound › Rumble turns it off.
 
 ## Palettes
 

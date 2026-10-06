@@ -13,24 +13,28 @@ Where it stands:
 - **CPU and timing.**
   - The Blargg CPU and timing suites pass.
   - The per-instruction trace matches Gameboy Doctor's reference logs.
-  - Mooneye's CPU, timer, interrupt, OAM DMA and post-boot tests pass.
+  - Every Mooneye acceptance test for the DMG passes (CPU, timer, interrupts, OAM DMA, PPU,
+    post-boot), as do its CGB hardware tests.
 - **Graphics.**
   - A pixel-FIFO renderer matches dmg-acid2 and cgb-acid2 exactly.
   - Game Boy games on a Game Boy Color get the boot ROM's compatibility palettes, chosen by
     title.
 - **Sound.**
-  - Blargg's DMG and CGB sound suites pass, with no audio underruns in play.
+  - Blargg's DMG and CGB sound suites pass, with no audio underruns in play. SameSuite's
+    sample-exact tests mostly pass; the rest are listed with their causes in `docs/COMPAT.md`.
 - **Cartridges.**
-  - ROM only, MBC1 (and multicarts), MBC2, MBC3 with its clock, and MBC5 with rumble.
+  - ROM only, MBC1 (and multicarts), MBC2, MBC3 with its clock, MBC5 with rumble (the gamepad
+    shakes), HuC1, MBC7 (tilt from the D-pad) and the Pocket Camera (no camera).
   - Mooneye's mapper tests pass, and so does rtc3test.
   - Battery saves and the cartridge clock persist, and the clock follows the computer's clock.
 - **The player.**
-  - A library with All, Game Boy and Color tabs.
+  - A library with All, Game Boy and Color tabs, sorted by each cartridge's header.
   - Four shades for Game Boy games (Pea soup, Pocket, Backlight, Paper), for one game or all.
   - Save states, with picking up where you quit, fast forward, rewind, gamepads and full screen.
 
-`QUICKSTART.md` covers running the player. `docs/COMPAT.md` lists every test ROM and game with its
-result, and `PROGRESS.md` gives the current state.
+Releases (Windows, Linux, macOS) reach players through the Fruit Basket launcher; `CHANGELOG.md`
+has the notes. `QUICKSTART.md` covers running the player, `docs/COMPAT.md` lists every test ROM
+and game with its result, and `PROGRESS.md` gives the current state.
 
 ## Building
 
