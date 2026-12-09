@@ -34,7 +34,7 @@ Where it stands:
 
 Releases (Windows, Linux, macOS) reach players through the Fruit Basket launcher; `CHANGELOG.md`
 has the notes. `QUICKSTART.md` covers running the player, `docs/COMPAT.md` lists every test ROM
-and game with its result, and `PROGRESS.md` gives the current state.
+and game with its result, and `CONTRIBUTING.md` covers building, testing and the project's rules.
 
 ## Building
 
@@ -60,4 +60,5 @@ pass, 1 on a fail and 2 on an error.
 
 ## Licence
 
-MIT. See `LICENSE`.
+MIT (see `LICENSE`). The Fruit Basket and Olive names, marks and icons are not covered by the MIT
+License; see `NOTICE`.

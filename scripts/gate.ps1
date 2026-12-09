@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  The local gate, run before every commit until the self-hosted runners exist:
+  The local gate, run before every commit:
   the whole test suite with the test ROMs required, clippy, and the two iOS builds of olive-ffi.
 
 .PARAMETER NoIos

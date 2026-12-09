@@ -1,0 +1,52 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: cargo test + test ROMs
+    # GitHub-hosted only: this repository is public and never uses self-hosted runners.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+          targets: aarch64-apple-ios, aarch64-apple-ios-sim, aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+      - name: System libraries (ALSA, udev) for the frontend's cpal and gilrs
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libudev-dev
+      - name: Cache the test ROMs
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/olive-tests
+          key: olive-tests-${{ hashFiles('scripts/fetch-tests.sh') }}
+      - name: Test ROMs (blargg, Mooneye, acid2, SameSuite built with rgbds, rtc3test, gameboy-doctor)
+        env:
+          OLIVE_TESTS_DIR: ${{ runner.temp }}/olive-tests
+        run: sh scripts/fetch-tests.sh
+      - name: cargo test
+        env:
+          OLIVE_TESTS_DIR: ${{ runner.temp }}/olive-tests
+          OLIVE_TESTS_REQUIRED: "1"
+        run: cargo test --workspace --release --locked
+      - name: clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: olive-ffi for iOS (device and simulator)
+        # CORE-ABI: the rlib the Fruit Basket iOS app links must build for both.
+        run: |
+          cargo build --locked -p olive-ffi --target aarch64-apple-ios
+          cargo build --locked -p olive-ffi --target aarch64-apple-ios-sim
+      - name: olive-ffi for Android (check)
+        # Keeps the rlib the Android app links buildable; a check needs no NDK linker.
+        run: cargo check --locked -p olive-ffi --target aarch64-linux-android
