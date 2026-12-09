@@ -192,8 +192,8 @@ impl Rtc {
         self.days = r(3) as u16 | ((dh as u16 & 1) << 8);
         self.halt = dh & 0x40 != 0;
         self.carry = dh & 0x80 != 0;
-        for i in 0..5 {
-            self.latched[i] = r(5 + i);
+        for (i, l) in self.latched.iter_mut().enumerate() {
+            *l = r(5 + i);
         }
         let t = if f.len() == 48 { u64::from_le_bytes(f[40..48].try_into().unwrap()) as i64 } else { u32::from_le_bytes(f[40..44].try_into().unwrap()) as i64 };
         self.host_time = if t > 0 { Some(t) } else { None };
