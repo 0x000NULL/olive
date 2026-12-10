@@ -5,6 +5,14 @@
 
 # Olive
 
+Olive is a Game Boy and Game Boy Color emulator for Windows, macOS and Linux, part of Fruit Basket: 14 console emulators and one launcher; no boot ROM needed.
+
+<img src="docs/media/hero.gif" alt="Olive running Link's Awakening DX" width="480">
+
+[![Download the Fruit Basket launcher](https://img.shields.io/badge/download-Fruit%20Basket%20launcher-c0392b)](https://projects.ethanaldrich.net/fruit-basket/launcher/)
+
+Or download Olive alone: https://projects.ethanaldrich.net/fruit-basket/olive/
+
 Olive is a from-scratch, cycle-accurate Game Boy and Game Boy Color emulator in Rust, Fruit
 Basket No. 9. It is built clean-room from Pan Docs and the public test ROMs, and it plays
 cartridge images only: no boot ROM is needed or used.
