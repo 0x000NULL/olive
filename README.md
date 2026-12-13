@@ -9,7 +9,7 @@ Olive is a Game Boy and Game Boy Color emulator for Windows, macOS and Linux, pa
 
 <img src="docs/media/hero.gif" alt="Olive running Link's Awakening DX" width="480">
 
-[![Download the Fruit Basket launcher](https://img.shields.io/badge/download-Fruit%20Basket%20launcher-c0392b)](https://projects.ethanaldrich.net/fruit-basket/launcher/)
+[![Download the Fruit Basket launcher](https://img.shields.io/badge/download-Fruit%20Basket%20launcher-c0392b)](https://projects.ethanaldrich.net/fruit-basket/launcher/) [![Latest release](https://img.shields.io/github/v/release/0x000NULL/olive?label=release)](https://github.com/0x000NULL/olive/releases/latest) [![GitHub downloads](https://img.shields.io/github/downloads/0x000NULL/olive/total?label=GitHub%20downloads)](https://github.com/0x000NULL/olive/releases) [![License: MIT](https://img.shields.io/github/license/0x000NULL/olive)](LICENSE)
 
 Or download Olive alone: https://projects.ethanaldrich.net/fruit-basket/olive/
 
