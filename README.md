@@ -5,7 +5,7 @@
 
 # Olive
 
-Olive is a Game Boy and Game Boy Color emulator for Windows, macOS and Linux, part of Fruit Basket: 14 console emulators and one launcher; no boot ROM needed.
+Olive is a Game Boy and Game Boy Color emulator for Windows, macOS and Linux, part of Fruit Basket: 15 console emulators and one launcher; no boot ROM needed.
 
 <img src="docs/media/hero.gif" alt="Olive running Link's Awakening DX" width="480">
 
