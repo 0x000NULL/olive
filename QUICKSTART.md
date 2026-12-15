@@ -1,7 +1,7 @@
 # Olive: quick start
 
-Olive is a Game Boy and Game Boy Color emulator. It plays cartridge images only (`.gb`, `.gbc`,
-or a `.zip` holding one); no boot ROM is involved.
+Olive is a Game Boy and Game Boy Color emulator. It only plays cartridge images (`.gb`, `.gbc`,
+or a `.zip` holding one), and no boot ROM is involved.
 
 ```
 olive                                  # the library
@@ -12,8 +12,8 @@ olive "Some Game.gb" --fullscreen --exit-on-quit
 olive --library D:\roms\gb             # an extra library folder (repeatable)
 ```
 
-The window is 1280 × 800 with the picture at 4×; `--scale N` gives a window that fits the
-picture at N× instead.
+The window is 1280 × 800 with the picture at 4×. `--scale N` gives a window that fits the picture
+at N× instead.
 
 ## Keys
 
@@ -32,26 +32,26 @@ picture at N× instead.
 | F6 | write the `.sav` now |
 | Backspace (held) | rewind |
 
-Tilt cartridges (MBC7, such as Kirby Tilt 'n' Tumble): the D-pad tilts the Game Boy as well as
-pressing the D-pad. Hold a direction to lean further; let go and it levels out.
+On tilt cartridges (MBC7, such as Kirby Tilt 'n' Tumble) the D-pad tilts the Game Boy as well as
+pressing the D-pad. Hold a direction to lean further, and let go to level it out.
 
 Gamepads: South = A, East = B, Start, Select (Back), the D-pad or the left stick. Guide, or Start
 and Select held for a second, pauses. Every key and button can be changed in Settings › Controls.
-Rumble cartridges (such as Pokémon Pinball) shake a gamepad that has motors; Settings › Screen &
+Rumble cartridges (such as Pokémon Pinball) shake a gamepad that has motors. Settings › Screen &
 sound › Rumble turns it off.
 
 ## Palettes
 
 Game Boy games are drawn in four shades: Pea soup (the default), Pocket, Backlight or Paper.
-Pause and choose Palette… to preview them on the game; keep one for this game or for every Game
-Boy game. Game Boy Color games keep their own colours.
+Pause and choose Palette… to preview them on the game, then keep one for this game or for every
+Game Boy game. Game Boy Color games keep their own colours.
 
 ## Files
 
 Battery saves (`<game>.sav`, with the cartridge clock), save states (`<game>.s1.state` …
 `.s8.state`, each with a `.png` picture) and the resume point (`<game>.s9.state`) are written
-beside the game. Settings live in `settings.toml` in the user's config folder under `olive`;
-the library's index and covers in the cache folder under `olive`. The cartridge clock follows
+beside the game. Settings are in `settings.toml` in the user's config folder under `olive`, and
+the library's index and covers are in the cache folder under `olive`. The cartridge clock follows
 the computer's clock.
 
 ## Headless

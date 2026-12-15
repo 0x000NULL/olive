@@ -7,25 +7,25 @@ the design contract and `docs/COMPAT.md` lists every test ROM and title with its
 
 ## Ground rules
 
-- **Pan Docs is the spec. Clean room.** Use Pan Docs, gbdev.io, the Game Boy Complete Technical
-  Reference and the test ROM sources. Never copy code from SameBoy, Gambatte, mGBA or other
-  emulators (reading their docs or issue trackers for hardware behaviour is fine). A contribution
-  derived from another emulator's code cannot be accepted.
-- **No boot ROM.** The machine starts from the documented post-boot state (`olive-core/src/boot.rs`),
-  separately for DMG and CGB. Never embed or require a boot ROM dump.
-- **Cartridges only:** `.gb`, `.gbc`, or a `.zip` holding one.
-- **Gates are gates.** A milestone is done only when its gate passes headless under `cargo test`.
-  Never weaken, skip or special-case a test to pass it. Goldens in `tests/golden.toml` and
-  `tests/compat.toml` are pinned only after reviewing the `--png`.
-- **No per-game hacks** unless a hardware explanation is impossible; any hack is flagged in
-  COMPAT.md.
-- **ROMs are never committed.** `tools/` is gitignored, as are `*.gb *.gbc *.zip *.sav`. Paths come
-  from env: `OLIVE_TESTS_DIR` (test ROMs, `scripts/fetch-tests.ps1`) and `OLIVE_ROMS` (your own
-  cartridge dumps under `gb/` and `gbc/`). See `.env.example`.
-- **Branding.** Read `docs/branding/README.txt` and `docs/mocks/README.md` before any UI, README,
-  icon, window title or about screen, and apply them exactly. The mark never appears over a game.
-  The names and marks are not MIT-licensed (see `NOTICE`).
-- **Commits** are signed. Never commit a regression in the test suite: revert or fix first. Run `scripts/gate.ps1` before committing.
+- Olive is clean-room and Pan Docs is the spec. Use Pan Docs, gbdev.io, the Game Boy Complete
+  Technical Reference and the test ROM sources. Never copy code from SameBoy, Gambatte, mGBA or other
+  emulators (reading their docs or issue trackers for hardware behaviour is fine). I can't accept a
+  contribution that's derived from another emulator's code.
+- There's no boot ROM. The machine starts from the documented post-boot state
+  (`olive-core/src/boot.rs`), separately for DMG and CGB. Never embed or require a boot ROM dump.
+- Cartridges only: `.gb`, `.gbc`, or a `.zip` holding one.
+- A milestone is done only when its gate passes headless under `cargo test`. Don't weaken, skip or
+  special-case a test to pass it. Goldens in `tests/golden.toml` and `tests/compat.toml` are pinned
+  only after reviewing the `--png`.
+- No per-game hacks unless a hardware explanation is impossible. Any hack is flagged in COMPAT.md.
+- ROMs are never committed. `tools/` is gitignored, as are `*.gb *.gbc *.zip *.sav`. Paths come from
+  env: `OLIVE_TESTS_DIR` (test ROMs, `scripts/fetch-tests.ps1`) and `OLIVE_ROMS` (your own cartridge
+  dumps under `gb/` and `gbc/`). See `.env.example`.
+- Read `docs/branding/README.txt` and `docs/mocks/README.md` before any UI, README, icon, window
+  title or about screen, and apply them exactly. The mark never appears over a game. The names and
+  marks are not MIT-licensed (see `NOTICE`).
+- Commits are signed. Never commit a regression in the test suite. Revert or fix it first. Run
+  `scripts/gate.ps1` before committing.
 
 ## Layout
 
@@ -69,12 +69,12 @@ if your shell's policy blocks scripts.
 ## Shared UI crates
 
 `basket-ui`, `basket-app` and `basket-build` come from the fruit-basket repository, pinned at tag
-v0.5.0. Do not edit them from here; for local development use a `[patch]` to a fruit-basket
-checkout. Olive supplies the `Screen` (160x144), the colour table, button names, the glue
-`Machine` and `Platform`, the brand, fps, slot magic `GBCL` and app dir `olive`. The resume state
-is slot 9 (`<rom>.s9.state`), outside the eight slots `--slot` accepts. The fruit-basket
-repository's `docs/` (ECOSYSTEM, LAUNCHER-CONTRACT, RELEASING, DEPS; rust-version 1.89) apply:
-read them before a re-pin, a release or a new launcher flag.
+v0.5.0. Don't edit them from here. For local development use a `[patch]` to a fruit-basket checkout.
+Olive supplies the `Screen` (160x144), the colour table, button names, the glue `Machine` and
+`Platform`, the brand, fps, slot magic `GBCL` and app dir `olive`. The resume state is slot 9
+(`<rom>.s9.state`), outside the eight slots `--slot` accepts. The fruit-basket repository's `docs/`
+(ECOSYSTEM, LAUNCHER-CONTRACT, RELEASING, DEPS; rust-version 1.89) apply. Read them before a re-pin,
+a release or a new launcher flag.
 
 ## Mobile core (olive-ffi)
 
