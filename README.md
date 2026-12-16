@@ -63,6 +63,12 @@ cargo run --release -p olive-frontend -- --headless --frames 600 --dump-screen o
 `--headless` runs without a window, through the same harness as `olive-test`. It exits 0 on a pass, 1 on a
 fail and 2 on an error.
 
+## How it's built
+
+Most of this code is written by an AI coding agent. I set the rules it works under and the
+documents it can use. I write some of the code myself and review the rest. I test the builds by
+hand and decide what ships. `docs/COMPAT.md` lists what was tested.
+
 ## Licence
 
 MIT (see `LICENSE`). The Fruit Basket and Olive names, marks and icons are not covered by the MIT
