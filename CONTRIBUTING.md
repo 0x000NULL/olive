@@ -7,7 +7,7 @@ the design contract and `docs/COMPAT.md` lists every test ROM and title with its
 
 ## Ground rules
 
-- Olive is clean-room and Pan Docs is the spec. Use Pan Docs, gbdev.io, the Game Boy Complete
+- Pan Docs is the spec. Use Pan Docs, gbdev.io, the Game Boy Complete
   Technical Reference and the test ROM sources. Never copy code from SameBoy, Gambatte, mGBA or other
   emulators (reading their docs or issue trackers for hardware behaviour is fine). I can't accept a
   contribution that's derived from another emulator's code.

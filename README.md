@@ -14,7 +14,7 @@ Olive is a Game Boy and Game Boy Color emulator for Windows, macOS and Linux, pa
 Or download Olive alone: https://projects.ethanaldrich.net/fruit-basket/olive/
 
 Olive is a from-scratch, cycle-accurate Game Boy and Game Boy Color emulator in Rust, Fruit
-Basket No. 9. It's built clean-room from Pan Docs and the public test ROMs. It only plays cartridge images, and it
+Basket No. 9. It's built from Pan Docs and the public test ROMs. It only plays cartridge images, and it
 doesn't need or use a boot ROM.
 
 Where it stands:
