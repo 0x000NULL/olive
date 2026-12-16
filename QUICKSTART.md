@@ -1,7 +1,7 @@
 # Olive: quick start
 
-Olive is a Game Boy and Game Boy Color emulator. It only plays cartridge images (`.gb`, `.gbc`,
-or a `.zip` holding one), and no boot ROM is involved.
+Olive is a Game Boy and Game Boy Color emulator. It only plays cartridge images (`.gb`, `.gbc`, or a `.zip`
+holding one). No boot ROM is involved.
 
 ```
 olive                                  # the library
@@ -32,8 +32,8 @@ at N× instead.
 | F6 | write the `.sav` now |
 | Backspace (held) | rewind |
 
-On tilt cartridges (MBC7, such as Kirby Tilt 'n' Tumble) the D-pad tilts the Game Boy as well as
-pressing the D-pad. Hold a direction to lean further, and let go to level it out.
+On tilt cartridges (MBC7, such as Kirby Tilt 'n' Tumble), the D-pad tilts the Game Boy. It also
+presses the D-pad. Hold a direction to lean further, and let go to level it out.
 
 Gamepads: South = A, East = B, Start, Select (Back), the D-pad or the left stick. Guide, or Start
 and Select held for a second, pauses. Every key and button can be changed in Settings › Controls.
@@ -48,10 +48,13 @@ Game Boy game. Game Boy Color games keep their own colours.
 
 ## Files
 
-Battery saves (`<game>.sav`, with the cartridge clock), save states (`<game>.s1.state` …
-`.s8.state`, each with a `.png` picture) and the resume point (`<game>.s9.state`) are written
-beside the game. Settings are in `settings.toml` in the user's config folder under `olive`, and
-the library's index and covers are in the cache folder under `olive`. The cartridge clock follows
+These are written beside the game:
+- battery saves (`<game>.sav`, with the cartridge clock)
+- save states (`<game>.s1.state` … `.s8.state`, each with a `.png` picture)
+- the resume point (`<game>.s9.state`)
+
+Settings are in `settings.toml` in the user's config folder under `olive`. The library's index and covers are
+in the cache folder under `olive`. The cartridge clock follows
 the computer's clock.
 
 ## Headless

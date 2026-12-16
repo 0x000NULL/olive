@@ -5,7 +5,8 @@
 
 # Olive
 
-Olive is a Game Boy and Game Boy Color emulator for Windows, macOS and Linux, part of Fruit Basket: 15 console emulators and one launcher; no boot ROM needed.
+Olive is a Game Boy and Game Boy Color emulator for Windows, macOS and Linux. It's part of Fruit Basket: 15
+console emulators and one launcher. No boot ROM needed.
 
 <img src="docs/media/hero.gif" alt="Olive running Link's Awakening DX" width="480">
 
@@ -13,27 +14,31 @@ Olive is a Game Boy and Game Boy Color emulator for Windows, macOS and Linux, pa
 
 Or download Olive alone: https://projects.ethanaldrich.net/fruit-basket/olive/
 
-Olive is a from-scratch, cycle-accurate Game Boy and Game Boy Color emulator in Rust, Fruit
-Basket No. 9. It's built from Pan Docs and the public test ROMs. It only plays cartridge images, and it
-doesn't need or use a boot ROM.
+Olive is written from scratch in Rust. It's a cycle-accurate Game Boy and Game Boy Color emulator, Fruit Basket
+No. 9. It's built from Pan Docs and the public test ROMs. It only plays cartridge images, and it doesn't need or
+use a boot ROM.
 
 Where it stands:
 - CPU and timing: the Blargg CPU and timing suites pass. The per-instruction trace matches Gameboy Doctor's
-  reference logs. Every Mooneye acceptance test for the DMG passes (CPU, timer, interrupts, OAM DMA, PPU, post-boot),
-  and so do its CGB hardware tests.
-- Graphics: a pixel-FIFO renderer matches dmg-acid2 and cgb-acid2 exactly. Game Boy games on a Game Boy Color get the
-  boot ROM's compatibility palettes, picked by title.
+  reference logs. Every Mooneye acceptance test for the DMG passes (CPU, timer, interrupts, OAM DMA, PPU,
+  post-boot). So do its CGB hardware tests.
+- Graphics: a pixel-FIFO renderer matches dmg-acid2 and cgb-acid2 exactly. Game Boy games on a Game Boy Color
+  get the boot ROM's compatibility palettes, picked by title.
 - Sound: Blargg's DMG and CGB sound suites pass, and there are no audio underruns in play. Most of SameSuite's
-  sample-exact tests pass, and the rest are listed with their causes in `docs/COMPAT.md`.
-- Cartridges: ROM only, MBC1 (and multicarts), MBC2, MBC3 with its clock, MBC5 with rumble (the gamepad shakes),
-  HuC1, MBC7 (tilt from the D-pad) and the Pocket Camera (without the camera). Mooneye's mapper tests pass, and so
-  does rtc3test. Battery saves and the cartridge clock persist, and the clock follows the computer's clock.
-- The player: a library with All, Game Boy and Color tabs, sorted by each cartridge's header. Game Boy games get four
-  shades (Pea soup, Pocket, Backlight, Paper), for one game or for all of them. There are save states, picking up
-  where you quit, fast forward, rewind, gamepads and full screen.
+  sample-exact tests pass. The rest are listed with their causes in `docs/COMPAT.md`.
+- Cartridges:
+  - ROM only, MBC1 (and multicarts), MBC2, MBC3 with its clock
+  - MBC5 with rumble (the gamepad shakes), HuC1, MBC7 (tilt from the D-pad)
+  - the Pocket Camera (without the camera)
 
-The releases (Windows, Linux, macOS) come through the Fruit Basket launcher, and `CHANGELOG.md` has the notes.
-`QUICKSTART.md` covers running the player, `docs/COMPAT.md` lists every test ROM and game with its result, and
+  Mooneye's mapper tests pass, and so does rtc3test. Battery saves and the cartridge clock persist, and the
+  clock follows the computer's clock.
+- The player: a library with All, Game Boy and Color tabs, sorted by each cartridge's header. Game Boy games get
+  four shades (Pea soup, Pocket, Backlight, Paper), for one game or for all of them. There are save states,
+  picking up where you quit, fast forward, rewind, gamepads and full screen.
+
+The releases (Windows, Linux, macOS) come through the Fruit Basket launcher. `CHANGELOG.md` has the notes.
+`QUICKSTART.md` covers running the player. `docs/COMPAT.md` lists every test ROM and game with its result.
 `CONTRIBUTING.md` covers building, testing and the project's rules.
 
 ## Building
@@ -55,10 +60,10 @@ cargo run --release -p olive-frontend -- game.gb           # straight into a gam
 cargo run --release -p olive-frontend -- --headless --frames 600 --dump-screen out.png --serial-log out.txt game.gb
 ```
 
-`--headless` runs without a window through the same harness as `olive-test` and exits 0 on a
-pass, 1 on a fail and 2 on an error.
+`--headless` runs without a window, through the same harness as `olive-test`. It exits 0 on a pass, 1 on a
+fail and 2 on an error.
 
 ## Licence
 
 MIT (see `LICENSE`). The Fruit Basket and Olive names, marks and icons are not covered by the MIT
-License; see `NOTICE`.
+License. See `NOTICE`.
